@@ -1,0 +1,38 @@
+{
+  "name": "lanqiao-publish",
+  "version": "0.1.0",
+  "description": "澜桥发布工作台 - 本地视频多平台发布管理",
+  "main": "./out/main/index.js",
+  "author": "Lanqiao",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "dev": "electron-vite dev",
+    "start": "electron-vite preview",
+    "build": "electron-vite build",
+    "typecheck:node": "tsc --noEmit -p tsconfig.node.json",
+    "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json",
+    "typecheck": "npm run typecheck:node && npm run typecheck:web",
+    "build:mac": "npm run build && electron-builder --mac --arm64",
+    "build:win": "npm run build && electron-builder --win --x64",
+    "postinstall": "electron-builder install-app-deps"
+  },
+  "dependencies": {
+    "better-sqlite3": "12.11.1",
+    "electron-log": "5.4.4",
+    "pinia": "3.0.4",
+    "playwright-core": "1.57.0",
+    "vue": "3.5.44"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "^24.10.0",
+    "@vitejs/plugin-vue": "6.0.10",
+    "electron": "37.10.3",
+    "electron-builder": "26.15.3",
+    "electron-vite": "5.0.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.7",
+    "vue-tsc": "3.3.13"
+  }
+}

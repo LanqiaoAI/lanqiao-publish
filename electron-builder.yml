@@ -1,0 +1,30 @@
+appId: com.lanqiao.publish
+productName: 澜桥发布工作台
+copyright: Copyright © 2026 Lanqiao
+directories:
+  output: release
+files:
+  - out/**
+  - package.json
+asarUnpack:
+  - node_modules/better-sqlite3/**
+mac:
+  target: dmg
+  category: public.app-category.productivity
+win:
+  target:
+    - target: nsis
+      arch:
+        - x64
+  executableName: lanqiao-publish
+nsis:
+  # 单用户安装：装到 %LOCALAPPDATA%\Programs，不需要管理员权限
+  oneClick: true
+  perMachine: false
+  language: 2052
+  installerLanguages:
+    - zh_CN
+  shortcutName: ${productName}
+  uninstallDisplayName: ${productName}
+  artifactName: lanqiao-publish-${version}-x64-setup.${ext}
+  deleteAppDataOnUninstall: false

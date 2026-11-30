@@ -1,0 +1,2817 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>澜桥发布工作台 · 原型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap">
+<style>
+/* ============================================================
+   lanqiao-publish prototype
+   Light workspace / black rail / signal-yellow accent
+   ============================================================ */
+:root{
+  --black:#0b0b0c;
+  --black-2:#151516;
+  --yellow:#f5d21f;
+  --yellow-bright:#ffdf2e;
+  --yellow-deep:#dcb900;
+  --yellow-soft:#fff9d7;
+  --yellow-wash:#fffdf2;
+  --bg:#f2f2ee;
+  --surface:#ffffff;
+  --surface-2:#f7f7f2;
+  --surface-3:#efefe8;
+  --line:#e4e4dc;
+  --line-strong:#d2d2c7;
+  --text:#111110;
+  --text-2:#3c3c37;
+  --muted:#77776d;
+  --faint:#a2a298;
+  --green:#187a43;
+  --green-soft:#eaf6ee;
+  --red:#bf3f39;
+  --red-soft:#fbeeed;
+  --amber:#96650a;
+  --amber-soft:#fdf4dd;
+  --violet:#6d4bd8;
+  --radius:15px;
+  --shadow:0 1px 2px rgba(17,17,16,.035), 0 14px 44px rgba(17,17,16,.045);
+  --shadow-lg:0 30px 90px rgba(17,17,16,.22);
+  --font:"Noto Sans SC",-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --display:"Space Grotesk","Noto Sans SC",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:var(--font);font-size:16px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button,input,textarea,select{font:inherit}
+button{color:inherit}
+::selection{background:rgba(245,210,31,.42);color:#000}
+:focus-visible{outline:2px solid var(--yellow-deep);outline-offset:2px}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#cecec4;border-radius:999px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+.ic{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.ic.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes scan{0%{top:8%}50%{top:86%}100%{top:8%}}
+.sprite{position:absolute;width:0;height:0;overflow:hidden}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:236px minmax(0,1fr);height:100vh;min-height:0}
+.sidebar{
+  position:relative;z-index:40;display:flex;flex-direction:column;
+  background:
+    radial-gradient(420px 280px at 20% 0%,rgba(245,210,31,.07),transparent 60%),
+    linear-gradient(180deg,#0d0d0e 0%,#09090a 100%);
+  color:#fff;padding:22px 14px 20px;min-height:0;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:0 6px 27px;flex:none}
+.brand-mark{
+  width:42px;height:42px;flex:none;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#ffe44a,var(--yellow));color:#0b0b0c;
+  box-shadow:0 10px 26px rgba(245,210,31,.16),inset 0 1px 0 rgba(255,255,255,.45);
+}
+.brand-mark svg{width:21px;height:21px;fill:none;stroke:#0b0b0c;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:0;line-height:1.2;white-space:nowrap}
+.brand-sub{font-family:var(--display);font-size:9.5px;letter-spacing:.1em;color:rgba(255,255,255,.38);margin-top:5px;white-space:nowrap}
+.side-label{font-family:var(--display);font-size:10.5px;letter-spacing:.17em;color:rgba(255,255,255,.32);text-transform:uppercase;padding:0 12px 9px}
+.side-nav{display:flex;flex-direction:column;gap:4px;min-height:0}
+.side-item{
+  width:100%;display:flex;align-items:center;gap:11px;padding:11px 12px;
+  border:1px solid transparent;border-radius:10px;background:transparent;
+  color:rgba(255,255,255,.62);font-size:13.5px;text-align:left;cursor:pointer;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease;
+}
+.side-item .ic{width:17px;height:17px;opacity:.9}
+.side-item:hover{background:rgba(255,255,255,.06);color:#fff}
+.side-item:active{transform:translateY(1px)}
+.side-item.active{background:var(--yellow);border-color:var(--yellow);color:#0b0b0c;font-weight:700;box-shadow:0 8px 22px rgba(245,210,31,.14)}
+.side-item.active .ic{opacity:1}
+.side-badge{
+  margin-left:auto;font-family:var(--mono);font-size:11.5px;line-height:1;
+  padding:4px 6px;border-radius:5px;background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.55);
+}
+.side-item.active .side-badge{background:rgba(0,0,0,.1);border-color:rgba(0,0,0,.12);color:#0b0b0c}
+.side-sep{height:1px;background:rgba(255,255,255,.08);margin:14px 8px 10px}
+.side-bottom{margin-top:auto;flex:none;padding:18px 8px 0;border-top:1px solid rgba(255,255,255,.1)}
+.local-head{display:flex;align-items:center;font-size:13.5px;font-weight:600;color:#fff;letter-spacing:.02em}
+.local-sq{width:7px;height:7px;border-radius:1px;background:var(--yellow);display:inline-block;margin-right:8px;box-shadow:0 0 12px rgba(245,210,31,.4)}
+.local-copy{margin:7px 0 0;font-size:12.5px;line-height:1.75;color:rgba(255,255,255,.37)}
+.local-status{display:flex;align-items:center;gap:6px;margin-top:12px;font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.34)}
+.local-status i{width:5px;height:5px;border-radius:50%;background:#62d58a;box-shadow:0 0 9px rgba(98,213,138,.6)}
+
+.main{display:flex;flex-direction:column;min-width:0;height:100vh;min-height:0}
+.topbar{
+  flex:none;height:58px;display:flex;align-items:center;gap:16px;padding:0 34px;
+  background:rgba(255,255,255,.84);border-bottom:1px solid var(--line);
+  backdrop-filter:blur(16px);z-index:30;
+}
+.crumbs{display:flex;align-items:center;gap:9px;font-size:14.5px;color:var(--muted);min-width:0}
+.crumbs strong{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumb-sep{color:var(--line-strong)}
+.top-meta{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);white-space:nowrap}
+.top-meta .ic{width:13px;height:13px;color:var(--faint)}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#34a86b;box-shadow:0 0 9px rgba(52,168,107,.55)}
+.top-divider{width:1px;height:14px;background:var(--line)}
+.proto-badge{
+  border:1px solid #eadf9b;background:var(--yellow-soft);color:#7e6600;
+  border-radius:999px;padding:5px 9px;font-size:12px;font-weight:600;cursor:pointer;
+}
+.proto-badge:hover{background:#fff4b4}
+.scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.page{max-width:1120px;margin:0 auto;padding:26px 40px 44px}
+
+/* ---------- page headings ---------- */
+.banner{
+  display:flex;align-items:flex-start;gap:10px;margin:0 0 21px;padding:12px 14px;
+  border:1px solid #efe4ac;border-left:3px solid var(--yellow);border-radius:9px;
+  background:linear-gradient(90deg,#fffdf1,#fffef8);color:#665313;font-size:14px;line-height:1.6;
+  animation:fadeIn .25s ease;
+}
+.banner .ic{width:14px;height:14px;margin-top:1px;color:#b18d00}
+.banner strong{font-weight:600;color:#4e3f06}
+.banner button{margin-left:auto;flex:none;border:0;background:transparent;color:#6f5900;font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;padding:1px 2px}
+.banner button:hover{text-decoration:underline}
+.page-head{margin-bottom:19px}
+.page-eyebrow{font-family:var(--display);font-size:11.5px;font-weight:600;letter-spacing:.19em;color:var(--faint);text-transform:uppercase}
+.page-title{margin:6px 0 7px;font-size:34px;line-height:1.12;font-weight:800;letter-spacing:-.035em}
+.page-sub{margin:0;color:var(--muted);font-size:14.5px;line-height:1.7;max-width:760px}
+.page-head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.page-head-actions{display:flex;gap:8px;padding-bottom:3px;flex:none}
+
+/* ---------- step rail ---------- */
+.steps{display:flex;align-items:stretch;border-bottom:1px solid var(--line);margin:0 0 20px;overflow-x:auto;scrollbar-width:none}
+.steps::-webkit-scrollbar{display:none}
+.step-tab{
+  position:relative;display:flex;align-items:center;gap:10px;flex:none;
+  padding:0 26px 13px 0;margin-right:26px;border:0;background:transparent;
+  color:var(--muted);cursor:pointer;white-space:nowrap;text-align:left;
+  border-bottom:2px solid transparent;margin-bottom:-1px;transition:color .18s ease,border-color .18s ease;
+}
+.step-tab:last-child{margin-right:0}
+.step-tab:hover{color:var(--text-2)}
+.step-no{
+  width:29px;height:29px;border-radius:50%;flex:none;display:grid;place-items:center;
+  border:1.5px solid var(--line-strong);background:#fff;color:var(--muted);
+  font-family:var(--display);font-size:12.5px;font-weight:700;transition:all .18s ease;
+}
+.step-no .ic{width:12px;height:12px;stroke-width:2.4}
+.step-label{font-size:15px;font-weight:500;line-height:1.25}
+.step-label small{display:block;margin-top:3px;font-family:var(--display);font-size:9.5px;font-weight:600;letter-spacing:.15em;color:var(--faint);text-transform:uppercase}
+.step-tab.done{color:var(--text-2)}
+.step-tab.done .step-no{background:var(--black);border-color:var(--black);color:#fff}
+.step-tab.done .step-label small{color:var(--faint)}
+.step-tab.active{color:var(--text);border-bottom-color:var(--black)}
+.step-tab.active .step-no{background:var(--yellow);border-color:var(--yellow);color:#0b0b0c;box-shadow:0 0 0 4px rgba(245,210,31,.17)}
+.step-tab.active .step-label{font-weight:700}
+.step-tab.active .step-label small{color:#a18a09}
+
+/* ---------- panels ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.panel-head{display:flex;align-items:flex-start;gap:16px;padding:20px 22px 0}
+.panel-title{margin:0;font-size:19px;font-weight:700;letter-spacing:-.015em;line-height:1.35}
+.panel-sub{margin:5px 0 0;font-size:13.5px;color:var(--muted);line-height:1.65}
+.panel-head-meta{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none;padding-top:2px}
+.panel-body{padding:17px 22px 22px}
+.panel-foot{display:flex;align-items:center;gap:9px;padding:13px 22px;border-top:1px solid var(--line);background:var(--surface-2)}
+.panel-foot .btn:last-child{margin-left:auto}
+.panel-note{box-shadow:none}
+.panel-note .panel-body{padding-top:14px}
+.badge-soft{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border-radius:6px;
+  background:var(--surface-2);border:1px solid var(--line);color:var(--muted);
+  font-size:11.5px;font-weight:500;white-space:nowrap;
+}
+.sel-count{font-size:13px;color:var(--muted);white-space:nowrap}
+.sel-count b{font-family:var(--display);font-size:16px;color:var(--text);margin:0 2px}
+.empty-inline{display:flex;align-items:center;gap:9px;padding:18px;border:1px dashed var(--line-strong);border-radius:10px;color:var(--muted);font-size:14px;background:var(--surface-2)}
+.empty-inline .ic{color:var(--faint)}
+
+/* ---------- buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:1px solid var(--line-strong);border-radius:9px;background:#fff;
+  color:var(--text);padding:9px 13px;font-size:14px;font-weight:600;line-height:1.2;
+  cursor:pointer;white-space:nowrap;transition:background .16s ease,border-color .16s ease,transform .16s ease,box-shadow .16s ease;
+}
+.btn .ic{width:14px;height:14px}
+.btn:hover{background:var(--surface-2);border-color:#bfbfb3}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none}
+.btn-primary{background:var(--yellow);border-color:var(--yellow);color:#0b0b0c;box-shadow:0 7px 20px rgba(245,210,31,.18)}
+.btn-primary:hover{background:var(--yellow-bright);border-color:var(--yellow-bright)}
+.btn-dark{background:var(--black);border-color:var(--black);color:#fff}
+.btn-dark:hover{background:#262627;border-color:#262627}
+.btn-ghost{background:transparent}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:7px;gap:5px}
+.btn-sm .ic{width:12px;height:12px}
+.btn-icon{padding:6px;width:28px;height:28px}
+.link-btn{border:0;background:transparent;padding:0;color:var(--muted);font-size:12px;font-weight:600;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.link-btn:hover{color:var(--text)}
+.segmented{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.segmented button{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:6px;background:transparent;color:var(--muted);padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.segmented button .ic{width:13px;height:13px}
+.segmented button.active{background:var(--yellow);color:#0b0b0c;box-shadow:0 2px 8px rgba(245,210,31,.2)}
+.segmented button:disabled{opacity:.5;cursor:not-allowed}
+
+/* ---------- action bar ---------- */
+.actionbar{
+  position:sticky;bottom:14px;z-index:20;display:flex;align-items:center;gap:16px;
+  margin-top:22px;padding:13px 15px 13px 18px;border:1px solid var(--line);
+  border-radius:13px;background:rgba(255,255,255,.93);
+  box-shadow:0 12px 44px rgba(17,17,16,.1);backdrop-filter:blur(18px);
+}
+.action-summary{display:flex;align-items:center;gap:9px;min-width:0;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.sum-strong{font-size:14px;font-weight:700;color:var(--text);white-space:nowrap}
+.sum-dot{width:3px;height:3px;border-radius:50%;background:var(--line-strong)}
+.sum-ok{display:inline-flex;align-items:center;gap:4px;color:var(--green);font-size:11.5px;font-weight:600}
+.sum-ok .ic{width:11px;height:11px}
+.sum-warn{display:inline-flex;align-items:center;gap:4px;border:0;background:transparent;padding:0;color:var(--amber);font-size:11.5px;font-weight:600;cursor:pointer}
+.sum-warn .ic{width:11px;height:11px}
+.action-buttons{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+
+/* ---------- platform selection ---------- */
+.platform-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.platform-card{
+  position:relative;display:flex;flex-direction:column;border:1px solid var(--line);
+  border-radius:12px;background:#fff;overflow:hidden;transition:border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.platform-card:hover{border-color:#c7c7bb;box-shadow:0 8px 22px rgba(17,17,16,.05)}
+.platform-card.selected{border-color:var(--yellow);background:linear-gradient(180deg,#fffdf2,#fffbe4);box-shadow:0 8px 24px rgba(245,210,31,.12)}
+.platform-pick{display:flex;flex-direction:column;align-items:stretch;width:100%;border:0;background:transparent;padding:14px 14px 10px;text-align:left;cursor:pointer;flex:1}
+.platform-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.platform-logo{
+  width:40px;height:40px;flex:none;display:grid;place-items:center;border-radius:9px;
+  background:var(--black);color:#fff;font-size:18px;font-weight:800;letter-spacing:-.03em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12);
+}
+.platform-logo.sm{width:30px;height:30px;border-radius:7px;font-size:14.5px}
+.platform-logo.tiny{width:24px;height:24px;border-radius:6px;font-size:12px}
+/* 平台品牌色：抖音用深底青色描边，其余用平台主色实底 */
+.platform-logo.p-douyin{background:#0e1011;color:#25f4ee;border:1.5px solid rgba(37,244,238,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.platform-logo.p-kuaishou{background:linear-gradient(155deg,#ff7a33,#ee4d1d);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.platform-logo.p-shipin{background:linear-gradient(155deg,#17b47a,#0a8f57);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.platform-logo.p-xiaohongshu{background:linear-gradient(155deg,#ff5a66,#e0273c);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.22)}
+.platform-logo.p-bilibili{background:linear-gradient(155deg,#2fb8ea,#009fdb);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.24)}
+.pick-check{width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line-strong);display:grid;place-items:center;color:#fff;flex:none;transition:all .18s ease}
+.pick-check .ic{width:11px;height:11px;stroke-width:2.6}
+.platform-card.selected .pick-check{background:var(--yellow);border-color:var(--yellow);color:#0b0b0c}
+.platform-name{font-size:16.5px;font-weight:700;letter-spacing:-.01em;margin-bottom:5px}
+.platform-account-lines{display:flex;flex-direction:column;gap:4px;min-height:37px}
+.platform-account-lines span{display:flex;align-items:center;gap:5px;font-size:12.5px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.platform-account-lines span i{width:5px;height:5px;border-radius:50%;background:#34a86b;flex:none}
+.platform-account-lines span.off i{background:#c9c9be}
+.platform-account-lines span em{font-style:normal;color:var(--faint);font-size:11px}
+.platform-account-lines .muted{color:var(--faint)}
+.platform-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--line);font-size:11px;color:var(--faint)}
+.platform-foot .ok{color:var(--green);font-weight:600}
+.platform-foot .warn{color:var(--amber);font-weight:600}
+.platform-add{display:flex;align-items:center;justify-content:center;gap:4px;border:0;border-top:1px solid var(--line);background:rgba(255,255,255,.5);padding:7px;font-size:11.5px;color:var(--muted);cursor:pointer;transition:background .15s ease,color .15s ease}
+.platform-add .ic{width:10px;height:10px}
+.platform-add:hover{background:var(--surface-2);color:var(--text)}
+.platform-card.selected .platform-add{border-top-color:#f0e5a1;background:rgba(255,255,255,.35)}
+
+/* ---------- login check ---------- */
+.login-list{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:11px;overflow:hidden}
+.login-row{display:flex;align-items:center;gap:12px;padding:13px 14px;border-top:1px solid var(--line);background:#fff}
+.login-row:first-child{border-top:0}
+.login-info{min-width:0;flex:1}
+.login-info strong{display:block;font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.login-info > span{display:block;margin-top:3px;font-size:11.5px;color:var(--faint)}
+.login-state{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;white-space:nowrap;padding:4px 7px;border-radius:5px}
+.login-state i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.login-state.ok{color:var(--green);background:var(--green-soft)}
+.login-state.stale{color:var(--amber);background:var(--amber-soft)}
+.login-state.err{color:var(--red);background:var(--red-soft)}
+.login-state.checking{color:var(--amber);background:var(--amber-soft)}
+.login-state.checking i{animation:pulse 1s ease infinite}
+@keyframes pulse{50%{opacity:.25}}
+.login-actions{display:flex;gap:6px;flex:none}
+.inline-note{display:flex;align-items:flex-start;gap:7px;margin-top:12px;color:var(--faint);font-size:12px;line-height:1.65}
+.inline-note .ic{width:12px;height:12px;margin-top:1px}
+.inline-note.ok{color:var(--green)}
+.inline-note.warn{color:var(--amber)}
+.inline-note.err{color:var(--red)}
+.inline-note code{font-family:var(--mono);font-size:11px;background:var(--surface-2);border:1px solid var(--line);padding:1px 4px;border-radius:3px;color:var(--muted)}
+.note-list{display:flex;flex-direction:column;gap:2px}
+
+/* ---------- fields ---------- */
+.field{min-width:0;margin-bottom:17px}
+.field:last-child{margin-bottom:0}
+.field-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:7px;min-height:22px}
+.field-label{font-size:14px;font-weight:600;color:var(--text-2)}
+.field-hint{font-size:11.5px;color:var(--faint);font-weight:400;line-height:1.5}
+.field-hint.warn{color:var(--amber)}
+.field-inline{display:flex;align-items:center;gap:8px}
+.api-hint{font-size:11px;color:var(--faint)}
+.input,.textarea,.select{
+  width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fff;
+  color:var(--text);padding:10px 11px;font-size:14.5px;line-height:1.6;
+  transition:border-color .16s ease,box-shadow .16s ease;
+}
+.input::placeholder,.textarea::placeholder{color:#b5b5ab}
+.input:focus,.textarea:focus,.select:focus{outline:none;border-color:#d6b900;box-shadow:0 0 0 3px rgba(245,210,31,.19)}
+.input.title-input{font-size:17px;font-weight:600;letter-spacing:-.012em;padding:11px 12px}
+.textarea{resize:vertical;min-height:96px}
+.textarea.compact{min-height:54px;font-size:13.5px;resize:vertical}
+.select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 14px) 50%,calc(100% - 9px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+.field-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:5px}
+.char-counter{font-family:var(--mono);font-size:11px;color:var(--faint);font-variant-numeric:tabular-nums;white-space:nowrap}
+.char-counter.over{color:var(--amber)}
+.hint-block{margin-top:6px}
+.mini-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.mini-field > span{font-size:11.5px;color:var(--muted)}
+.switch-row{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-2);cursor:pointer}
+.switch{position:relative;display:inline-flex;width:36px;height:21px;flex:none}
+.switch input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.switch span{position:absolute;inset:0;border-radius:999px;background:#d8d8cd;transition:background .18s ease}
+.switch span::after{content:"";position:absolute;width:15px;height:15px;left:3px;top:3px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);transition:transform .18s ease,background .18s ease}
+.switch input:checked + span{background:var(--black)}
+.switch input:checked + span::after{transform:translateX(15px);background:var(--yellow)}
+.switch input:focus-visible + span{outline:2px solid var(--yellow-deep);outline-offset:2px}
+
+/* ---------- content source ---------- */
+.source-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.source-card{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2)}
+.source-icon{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;background:#fff;border:1px solid var(--line);color:var(--text-2);flex:none}
+.source-icon .ic{width:16px;height:16px}
+.video-thumb{
+  width:36px;height:36px;border-radius:8px;flex:none;display:grid;place-items:center;border:0;cursor:pointer;
+  background:linear-gradient(140deg,#242426,#0b0b0c);color:#fff;position:relative;overflow:hidden;
+}
+.video-thumb .ic{width:14px;height:14px;fill:currentColor;stroke:none;margin-left:1px}
+.video-thumb::after{content:"";position:absolute;inset:0;border-radius:8px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.13)}
+.source-copy{min-width:0;flex:1}
+.source-name{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.source-meta{margin-top:3px;font-size:11px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.video-path{display:flex;align-items:flex-start;gap:6px;padding:7px 9px;border-radius:7px;background:#fafaf6;border:1px solid #efefe8;font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--faint);margin-bottom:19px;word-break:break-all}
+.video-path .ic{width:11px;height:11px;margin-top:1px;flex:none}
+
+/* ---------- tags ---------- */
+.tag-box{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:44px;padding:7px;border:1px solid var(--line);border-radius:9px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease}
+.tag-box:focus-within{border-color:#d6b900;box-shadow:0 0 0 3px rgba(245,210,31,.19)}
+.tag-chip{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 6px 0 9px;border:1px solid var(--line-strong);border-radius:6px;background:var(--surface-2);font-size:13px;color:var(--text-2);white-space:nowrap}
+.tag-chip button{display:grid;place-items:center;width:16px;height:16px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--faint);cursor:pointer}
+.tag-chip button:hover{background:#e9e9e1;color:var(--text)}
+.tag-chip .ic{width:10px;height:10px;stroke-width:2.2}
+.tag-input{flex:1;min-width:130px;height:27px;border:0;outline:0;background:transparent;font-size:13.5px;padding:0 4px;color:var(--text)}
+.tag-input::placeholder{color:#b5b5ab}
+
+/* ---------- covers ---------- */
+.cover-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.cover-grid.three .cover-card:nth-child(3){grid-column:1/-1}
+.cover-grid.three .cover-card:nth-child(3) .cover-shot.wide,
+.cover-grid.three .cover-card:nth-child(3) .cover-empty.wide{width:min(100%,560px);margin:0 auto}
+.cover-card{border:1px solid var(--line);border-radius:11px;background:var(--surface-2);padding:12px;min-width:0}
+.cover-card-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:10px}
+.cover-card-title{min-width:0;flex:1}
+.cover-label{font-size:13.5px;font-weight:700}
+.cover-sub{margin-top:3px;font-size:11px;color:var(--faint);line-height:1.5}
+.cover-shot{position:relative;overflow:hidden;border-radius:8px;background:#0b0b0c;border:1px solid rgba(0,0,0,.15);aspect-ratio:4/3;isolation:isolate}
+.cover-shot.vertical{aspect-ratio:3/4;width:min(100%,260px);margin:0 auto}
+.cover-shot.wide{aspect-ratio:16/9}
+.cover-shot .cover-x{position:absolute;z-index:6;right:7px;top:7px;width:24px;height:24px;border:0;border-radius:50%;background:rgba(255,255,255,.94);color:#222;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.cover-shot .cover-x .ic{width:11px;height:11px;stroke-width:2.2}
+.cover-shot .cover-x:hover{background:#fff}
+.cover-photo{position:absolute;z-index:1;right:0;top:0;bottom:0;width:47%;background:url("assets/sample-cover.jpg") center 18%/cover no-repeat;filter:brightness(.72) saturate(.88) contrast(1.06)}
+.cover-shot.vertical .cover-photo{top:auto;left:auto;right:-4%;bottom:-2%;width:70%;height:58%;filter:brightness(.78) saturate(.92) contrast(1.04)}
+.cover-scrim{position:absolute;z-index:2;inset:0;background:linear-gradient(90deg,#0a0a09 0%,rgba(10,10,9,.97) 35%,rgba(10,10,9,.6) 62%,rgba(10,10,9,.08) 100%),linear-gradient(0deg,rgba(0,0,0,.62),transparent 42%)}
+.cover-shot.vertical .cover-scrim{background:linear-gradient(180deg,rgba(10,10,9,.98) 0%,rgba(10,10,9,.92) 44%,rgba(10,10,9,.16) 76%,rgba(10,10,9,.44) 100%)}
+.cover-copy{position:absolute;z-index:4;left:7.5%;top:9%;right:37%;color:#fff;font-weight:900;letter-spacing:-.045em;line-height:1.03;text-shadow:0 2px 18px rgba(0,0,0,.25)}
+.cover-shot.vertical .cover-copy{right:16%;top:7.5%}
+.cover-kicker{font-size:10px;font-weight:700;letter-spacing:.13em;color:var(--yellow);margin-bottom:4px;font-family:var(--display);text-transform:uppercase}
+.cover-line{display:block;font-size:clamp(17px,2vw,28px);white-space:nowrap}
+.cover-shot.vertical .cover-line{font-size:clamp(16px,1.55vw,24px)}
+.cover-badge{display:inline-block;margin-top:7px;background:var(--yellow);color:#0b0b0c;padding:2px 6px;border-radius:2px;font-size:10.5px;font-weight:900;letter-spacing:0;text-shadow:none}
+.cover-play{position:absolute;z-index:4;right:16%;top:50%;transform:translateY(-50%);width:29px;height:29px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.32);backdrop-filter:blur(3px)}
+.cover-play .ic{width:11px;height:11px;fill:#fff;stroke:none;margin-left:1px}
+.cover-shot.vertical .cover-play{display:none}
+.cover-image{position:absolute;z-index:3;inset:0;width:100%;height:100%;object-fit:cover}
+.cover-empty{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  width:100%;aspect-ratio:4/3;border:1px dashed var(--line-strong);border-radius:8px;
+  background:#fbfbf7;color:var(--faint);cursor:pointer;font-size:12px;transition:border-color .16s ease,background .16s ease;
+}
+.cover-empty.vertical{aspect-ratio:3/4;width:min(100%,260px);margin:0 auto}
+.cover-empty.wide{aspect-ratio:16/9}
+.cover-empty .ic{width:20px;height:20px}
+.cover-empty:hover{border-color:var(--yellow-deep);background:var(--yellow-wash);color:var(--amber)}
+.cover-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--faint)}
+.cover-file{font-family:var(--mono);font-size:10.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cover-hint{margin-top:5px;font-size:11px;color:var(--faint);line-height:1.55}
+.cover-hint .ic{width:10px;height:10px;margin-right:3px}
+.cover-hint.warn{color:var(--amber)}
+
+/* ---------- platform specific ---------- */
+.pset{border:1px solid var(--line);border-radius:11px;background:#fff;margin-bottom:8px;overflow:hidden}
+.pset:last-child{margin-bottom:0}
+.pset.open{border-color:#d8d8cc;box-shadow:0 6px 20px rgba(17,17,16,.04)}
+.pset-head{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;padding:12px 13px;text-align:left;cursor:pointer}
+.pset-head:hover{background:var(--surface-2)}
+.pset-title{min-width:0;flex:1}
+.pset-title strong{display:block;font-size:14.5px;font-weight:600}
+.pset-title small{display:block;margin-top:3px;font-size:11px;color:var(--faint)}
+.pset-chips{display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.pill-soft{display:inline-flex;align-items:center;padding:3px 6px;border-radius:4px;background:var(--surface-2);border:1px solid var(--line);color:var(--faint);font-size:10.5px;white-space:nowrap}
+.pill-warn{display:inline-flex;align-items:center;padding:3px 6px;border-radius:4px;background:var(--amber-soft);border:1px solid #f0dfb2;color:var(--amber);font-size:10.5px;white-space:nowrap}
+.pset-head .ic{width:14px;height:14px;color:var(--faint);flex:none}
+.pset-body{padding:14px 14px 15px;border-top:1px dashed var(--line);background:linear-gradient(180deg,#fdfdf9,#fff)}
+.pset-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.pset-extra{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-top:12px;border-top:1px solid #f0f0e9}
+.pset-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid #f0f0e9;color:var(--faint);font-size:10.5px;flex-wrap:wrap}
+.mini-note{font-size:10.5px;color:var(--faint);margin-top:4px;display:flex;align-items:center;gap:6px}
+
+/* ---------- review ---------- */
+.review-head{margin-bottom:18px}
+.review-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.review-h2{margin:5px 0 5px;font-size:29px;font-weight:800;letter-spacing:-.03em;line-height:1.18}
+.task-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:7px;background:#fff;padding:7px 10px;font-family:var(--mono);font-size:11.5px;color:var(--muted);cursor:pointer;white-space:nowrap;flex:none;margin-top:2px}
+.task-chip:hover{background:var(--surface-2);color:var(--text)}
+.task-chip .ic{width:11px;height:11px}
+.material-source{margin-top:14px;border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+.material-source summary{display:flex;align-items:center;gap:8px;padding:11px 13px;cursor:pointer;list-style:none;font-size:13px;font-weight:600;color:var(--text-2)}
+.material-source summary::-webkit-details-marker{display:none}
+.material-source summary .ic{width:13px;height:13px;color:var(--faint)}
+.material-source summary span{font-weight:400;color:var(--faint);font-size:11.5px}
+.material-source summary .chev{margin-left:auto;transition:transform .18s ease}
+.material-source[open] summary .chev{transform:rotate(180deg)}
+.material-body{padding:2px 13px 12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:7px}
+.material-body > div{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:start;padding-top:7px}
+.material-body span{font-size:11px;color:var(--faint);padding-top:1px}
+.material-body code{font-family:var(--mono);font-size:10.5px;line-height:1.6;color:var(--muted);word-break:break-all}
+.check-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.check-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:5px;border:1px solid var(--line);background:#fff;font-size:11.5px;color:var(--muted)}
+.check-chip .ic{width:10px;height:10px}
+.check-chip.ok{color:var(--green);border-color:#cfe6d7;background:#f6fbf8}
+.check-chip.warn{color:var(--amber);border-color:#ecdfb8;background:#fffbf0}
+.review-body{padding:4px 22px 8px}
+.review-account{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:13px;padding:16px 0;border-top:1px solid var(--line);align-items:start}
+.review-account:first-child{border-top:0}
+.review-info{min-width:0}
+.review-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.review-name strong{font-size:15px;font-weight:700}
+.role-tag{display:inline-flex;align-items:center;padding:2px 5px;border-radius:3px;background:var(--surface-2);border:1px solid var(--line);color:var(--faint);font-size:10px;font-weight:400;white-space:nowrap;vertical-align:middle}
+.review-meta{margin-top:4px;font-size:11.5px;color:var(--faint);line-height:1.55}
+.review-stage{margin-top:6px;font-size:12px;color:var(--muted);line-height:1.6}
+.review-stage.warn{color:var(--amber)}
+.review-stage.ok{color:var(--green)}
+.row-progress{height:3px;border-radius:999px;background:#eeeeE6;overflow:hidden;margin-top:8px;max-width:340px}
+.row-progress span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--yellow-deep),var(--yellow));transition:width .25s ease}
+.review-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:0}
+.review-buttons{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.version{font-family:var(--mono);font-size:9.5px;color:#b7b7ad;white-space:nowrap}
+.status-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 7px;border-radius:999px;font-size:11px;font-weight:600;white-space:nowrap;border:1px solid var(--line);color:var(--muted);background:#fff}
+.status-pill i{width:5px;height:5px;border-radius:50%;background:currentColor}
+.status-pill.idle{color:var(--faint);background:var(--surface-2)}
+.status-pill.filling,.status-pill.publishing{color:var(--amber);border-color:#ecdfb8;background:var(--amber-soft)}
+.status-pill.filled{color:#7e6600;border-color:#e9d985;background:var(--yellow-soft)}
+.status-pill.published,.status-pill.scheduled,.status-pill.manual{color:var(--green);border-color:#cfe6d7;background:var(--green-soft)}
+.status-pill.failed{color:var(--red);border-color:#efcfcc;background:var(--red-soft)}
+.readback{margin-top:8px}
+.readback summary{list-style:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--faint);cursor:pointer;padding:2px 0}
+.readback summary::-webkit-details-marker{display:none}
+.readback summary:hover{color:var(--text-2)}
+.readback summary::before{content:"▸";font-size:10px;transition:transform .15s ease}
+.readback[open] summary::before{transform:rotate(90deg)}
+.readback-body{margin-top:6px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;padding:9px 10px;border-radius:7px;background:var(--surface-2);border:1px solid var(--line);max-width:430px}
+.readback-body div{display:flex;justify-content:space-between;gap:8px;font-size:11px;line-height:1.6}
+.readback-body span{color:var(--faint)}
+.readback-body strong{font-weight:500;color:var(--text-2);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.publish-notes{display:flex;flex-direction:column;gap:2px;padding:0 2px}
+.result-panel{border-color:#d9e9de}
+.result-head{display:flex;align-items:flex-start;gap:14px;padding:18px 22px 0}
+.result-list{padding:12px 22px 20px;display:flex;flex-direction:column}
+.result-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.result-row:first-child{border-top:0}
+.result-row .platform-logo{margin-right:1px}
+.result-account{min-width:0;flex:1}
+.result-account strong{display:block;font-size:13.5px;font-weight:600}
+.result-account span{display:block;margin-top:2px;font-size:11px;color:var(--faint)}
+.result-time{font-family:var(--mono);font-size:11px;color:var(--faint);white-space:nowrap}
+
+/* ---------- settings/accounts/tasks views ---------- */
+.view-actions{display:flex;gap:8px;flex-wrap:wrap}
+.account-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.account-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.account-card-head{display:flex;align-items:center;gap:10px;padding:14px 15px;border-bottom:1px solid var(--line)}
+.account-card-head .account-card-title{min-width:0;flex:1}
+.account-card-title strong{display:block;font-size:15px;font-weight:700}
+.account-card-title span{display:block;margin-top:2px;font-size:11px;color:var(--faint)}
+.account-list{display:flex;flex-direction:column}
+.account-item{display:flex;align-items:center;gap:9px;padding:11px 14px;border-top:1px solid #f1f1ea}
+.account-item:first-child{border-top:0}
+.account-avatar{width:29px;height:29px;border-radius:50%;background:linear-gradient(145deg,#ffe976,#f5d21f);display:grid;place-items:center;color:#4d4000;font-size:13px;font-weight:800;flex:none}
+.account-item-info{min-width:0;flex:1}
+.account-item-info strong{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-item-info span{display:block;margin-top:2px;font-size:10.5px;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.account-item-info span.on{color:var(--green)}
+.account-item-info span.off{color:var(--amber)}
+.account-item-actions{display:flex;gap:4px;flex:none}
+.account-item-actions .btn{padding:4px 7px;font-size:11px}
+.account-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 14px;border-top:1px solid var(--line);background:var(--surface-2);font-size:10.5px;color:var(--faint)}
+.account-card-foot .link-btn{font-size:11px}
+.table-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.table-toolbar{display:flex;align-items:center;gap:9px;padding:13px 15px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.table-toolbar .input{width:220px;padding:7px 9px;font-size:13px}
+.table-toolbar .select{width:120px;padding:7px 24px 7px 9px;font-size:13px}
+.table-toolbar .count{margin-left:auto;font-size:11.5px;color:var(--faint)}
+.table-wrap{overflow-x:auto}
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{text-align:left;padding:10px 15px;border-bottom:1px solid var(--line);font-family:var(--display);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:600;white-space:nowrap;background:#fdfdfa}
+.table td{padding:12px 15px;border-bottom:1px solid #f1f1ea;vertical-align:middle}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr{cursor:pointer;transition:background .14s ease}
+.table tbody tr:hover{background:#fcfcf7}
+.task-title{display:flex;flex-direction:column;gap:3px;min-width:210px}
+.task-title strong{font-size:13.5px;font-weight:600;line-height:1.4}
+.task-title span{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.task-platform{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--text-2)}
+.task-platform span{font-size:10.5px;color:var(--faint)}
+.task-time{font-family:var(--mono);font-size:10.5px;color:var(--faint);white-space:nowrap}
+.task-actions{display:flex;gap:5px;justify-content:flex-end}
+.task-actions .btn{padding:4px 7px;font-size:11px}
+.empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:44px 20px;text-align:center;color:var(--faint);font-size:13px}
+.empty-state .ic{width:26px;height:26px;margin-bottom:4px}
+.empty-state strong{font-size:14px;color:var(--text-2)}
+.settings-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:15px;align-items:start}
+.settings-card{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);overflow:hidden}
+.settings-card-head{padding:16px 17px 0}
+.settings-card-head h2{margin:0;font-size:16px;font-weight:700}
+.settings-card-head p{margin:4px 0 0;font-size:12px;line-height:1.6;color:var(--faint)}
+.settings-card-body{padding:14px 17px 18px;display:flex;flex-direction:column;gap:14px}
+.setting-row{display:flex;align-items:flex-start;gap:12px}
+.setting-copy{min-width:0;flex:1}
+.setting-copy strong{display:block;font-size:13px;font-weight:600}
+.setting-copy span{display:block;margin-top:3px;font-size:11px;line-height:1.6;color:var(--faint)}
+.setting-row .input{max-width:270px;padding:7px 9px;font-size:12.5px}
+.env-list{display:flex;flex-direction:column;gap:0}
+.env-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f1f1ea}
+.env-row:first-child{border-top:0}
+.env-dot{width:7px;height:7px;border-radius:50%;background:#34a86b;box-shadow:0 0 8px rgba(52,168,107,.35);flex:none}
+.env-dot.warn{background:var(--yellow-deep);box-shadow:0 0 8px rgba(220,185,0,.35)}
+.env-copy{min-width:0;flex:1}
+.env-copy strong{display:block;font-size:12.5px;font-weight:600}
+.env-copy span{display:block;margin-top:2px;font-size:10.5px;color:var(--faint)}
+.env-tag{font-family:var(--mono);font-size:10px;color:var(--green)}
+.settings-foot{display:flex;align-items:center;gap:8px;justify-content:flex-end;padding-top:2px}
+.save-hint{margin-right:auto;font-size:10.5px;color:var(--faint)}
+.path-box{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);font-family:var(--mono);font-size:11px;color:var(--muted);min-width:0}
+.path-box span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.path-box .ic{width:12px;height:12px;color:var(--faint)}
+
+/* ---------- modal ---------- */
+body.modal-open{overflow:hidden}
+.overlay{position:fixed;inset:0;z-index:100;background:rgba(17,17,16,.42);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;padding:26px;animation:fadeIn .18s ease}
+.modal{width:min(620px,100%);max-height:90vh;display:flex;flex-direction:column;background:#fff;border-radius:16px;box-shadow:var(--shadow-lg);overflow:hidden;animation:popIn .22s ease;border:1px solid rgba(255,255,255,.5)}
+.modal-lg{width:min(780px,100%)}
+.modal-wide{width:min(920px,100%)}
+.modal-accent{height:4px;flex:none;background:linear-gradient(90deg,var(--yellow),#ffe976,var(--yellow))}
+.modal-head{padding:22px 26px 0;flex:none}
+.modal-eyebrow{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:.2em;color:var(--faint);text-transform:uppercase}
+.modal-title{margin:7px 0 7px;font-size:27px;font-weight:800;letter-spacing:-.03em;line-height:1.2}
+.modal-sub{margin:0;font-size:13.5px;line-height:1.7;color:var(--muted)}
+.modal-body{padding:17px 26px;overflow-y:auto;min-height:0}
+.modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:14px 26px 20px;border-top:1px solid var(--line);background:#fff;flex:none}
+.modal-foot .left-note{margin-right:auto;font-size:11px;color:var(--faint);display:flex;align-items:center;gap:5px}
+.modal-close{position:absolute;right:16px;top:16px;width:28px;height:28px;border:1px solid var(--line);background:#fff;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.modal-close:hover{background:var(--surface-2);color:var(--text)}
+.modal-close .ic{width:13px;height:13px}
+.modal-head-wrap{position:relative}
+.confirm-accounts{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-bottom:15px}
+.confirm-account{display:flex;align-items:center;gap:10px;padding:12px 1px;border-top:1px solid #f1f1ea;cursor:pointer}
+.confirm-account:first-child{border-top:0}
+.check-box{width:19px;height:19px;border:1.5px solid var(--line-strong);border-radius:4px;display:grid;place-items:center;background:#fff;flex:none;color:#fff;transition:background .15s ease,border-color .15s ease}
+.check-box.checked{background:var(--black);border-color:var(--black)}
+.check-box .ic{width:11px;height:11px;stroke-width:2.5}
+.confirm-account .platform-logo{flex:none}
+.ca-info{min-width:0;flex:1}
+.ca-info strong{display:block;font-size:14px;font-weight:600}
+.ca-info strong em{font-style:normal;font-weight:400;color:var(--muted);font-size:12px}
+.ca-info small{display:block;margin-top:2px;font-size:10.5px;color:var(--faint)}
+.confirm-account .pill-warn{flex:none}
+.schedule-field{margin:12px 0 0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.schedule-field label{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--text-2);font-weight:500}
+.schedule-field input{border:1px solid var(--line);border-radius:6px;padding:6px 8px;font-size:12.5px;background:#fff;color:var(--text)}
+.schedule-field p{margin:6px 0 0;font-size:10.5px;color:var(--faint);line-height:1.6}
+.confirm-table{margin-top:13px;border-top:1px solid var(--line)}
+.ct-row{display:grid;grid-template-columns:82px minmax(0,1fr);gap:14px;padding:9px 0;border-bottom:1px solid #f1f1ea;font-size:11.5px;line-height:1.65}
+.ct-row span:first-child{font-weight:600;color:var(--text-2)}
+.ct-row span:last-child{color:var(--muted)}
+.ack-row{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:11px 12px;border:1px solid var(--line);border-radius:8px;background:#fdfdf9;cursor:pointer;font-size:12.5px;line-height:1.6;color:var(--text-2)}
+.ack-row .check-box{margin-top:1px}
+.ack-row:hover{border-color:var(--line-strong)}
+.modal-body > .inline-note{margin-top:11px}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;padding:6px 0 2px}
+.qr{position:relative;display:grid;grid-template-columns:repeat(21,1fr);grid-template-rows:repeat(21,1fr);width:190px;height:190px;padding:8px;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(17,17,16,.05)}
+.qr i{display:block}
+.qr i.on{background:#151515}
+.qr-logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:7px;background:var(--black);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:800;border:3px solid #fff}
+.qr-scan{position:absolute;left:8px;right:8px;height:2px;background:linear-gradient(90deg,transparent,var(--yellow),transparent);animation:scan 2.8s ease-in-out infinite;box-shadow:0 0 8px rgba(245,210,31,.9)}
+.qr-hint{text-align:center;margin-top:12px;font-size:12px;color:var(--muted);line-height:1.7}
+.qr-hint strong{display:block;color:var(--text);font-size:13.5px;margin-bottom:2px}
+.new-account-field{max-width:280px;margin:14px auto 0;display:flex;flex-direction:column;gap:5px}
+.new-account-field span{font-size:11px;color:var(--faint);text-align:center}
+.video-preview{width:100%;max-height:62vh;border-radius:10px;background:#0b0b0c;display:block}
+.cover-lightbox{max-width:84vw;max-height:78vh;border-radius:12px;overflow:hidden;background:#0b0b0c;box-shadow:var(--shadow-lg);display:flex;align-items:center;justify-content:center}
+.cover-lightbox img{max-width:84vw;max-height:78vh;display:block}
+.cover-lightbox .cover-art-large{width:min(640px,84vw);aspect-ratio:4/3;position:relative;overflow:hidden;border-radius:12px;background:#0b0b0c}
+.cover-lightbox .cover-art-large.vertical{aspect-ratio:3/4;width:min(440px,84vw)}
+.mono{font-family:var(--mono)}
+.modal-overlay-close{position:fixed;right:26px;top:22px;z-index:101;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.35);color:#fff;border-radius:50%;width:34px;height:34px;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px)}
+.modal-overlay-close .ic{width:15px;height:15px}
+
+/* simulated platform page */
+.browser-frame{border:1px solid var(--line-strong);border-radius:11px;overflow:hidden;background:#f4f4f6;box-shadow:0 10px 30px rgba(17,17,16,.08)}
+.browser-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#efeff2;border-bottom:1px solid #e2e2e6}
+.traffic{width:8px;height:8px;border-radius:50%;background:#e5a2a0}
+.traffic.y{background:#e8c887}.traffic.g{background:#9ac9a5}
+.browser-url{flex:1;margin-left:7px;padding:4px 8px;border-radius:5px;background:#fff;border:1px solid #e3e3e6;font-family:var(--mono);font-size:10px;color:#9b9ba2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.browser-live{margin-left:auto;font-size:10px;color:#9b9ba2}
+.sim-page{padding:16px 18px 22px;max-height:56vh;overflow:auto}
+.sim-page-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sim-page-head .platform-logo{width:29px;height:29px;font-size:13px;border-radius:7px}
+.sim-page-head strong{font-size:13px;font-weight:600;color:#333}
+.sim-card{max-width:610px;margin:0 auto;background:#fff;border:1px solid #e5e5e8;border-radius:10px;padding:16px;box-shadow:0 6px 24px rgba(0,0,0,.04)}
+.sim-card-title{font-size:15px;font-weight:700;margin-bottom:12px;color:#222}
+.sim-video-row{display:flex;align-items:center;gap:10px;padding:9px;border:1px solid #eee;border-radius:7px;background:#fafafa;margin-bottom:13px}
+.sim-thumb{width:48px;height:64px;border-radius:5px;background:linear-gradient(145deg,#1a1a1c,#333);position:relative;overflow:hidden;flex:none}
+.sim-thumb .cover-photo{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.7)}
+.sim-thumb .sim-play{position:absolute;inset:0;display:grid;place-items:center;color:#fff;z-index:2}
+.sim-thumb .sim-play .ic{width:14px;height:14px;fill:#fff;stroke:none}
+.sim-video-meta strong{display:block;font-size:11.5px;color:#333;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:350px}
+.sim-video-meta span{display:block;margin-top:3px;font-size:10px;color:#aaa}
+.sim-field{margin-bottom:11px}
+.sim-field label{display:block;font-size:10.5px;color:#888;margin-bottom:4px}
+.sim-input{min-height:32px;padding:7px 9px;border:1px solid #e6e6e6;border-radius:5px;font-size:12px;line-height:1.6;color:#333;background:#fcfcfc}
+.sim-input.multi{min-height:54px}
+.sim-tags{display:flex;gap:5px;flex-wrap:wrap}
+.sim-tag{padding:3px 6px;border-radius:4px;background:#f1f1f3;font-size:10.5px;color:#666}
+.sim-cover-row{display:flex;align-items:center;gap:8px;margin-top:4px}
+.sim-cover{width:78px;aspect-ratio:3/4;border-radius:4px;overflow:hidden;position:relative;background:#111;flex:none}
+.sim-cover .cover-photo{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.65)}
+.sim-cover span{position:absolute;z-index:2;left:5px;top:5px;color:var(--yellow);font-size:9px;font-weight:800}
+.sim-actions{display:flex;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:1px solid #eee}
+.sim-actions .btn{padding:7px 12px;font-size:12px}
+.sim-banner{padding:6px 9px;margin-bottom:12px;border-radius:5px;background:#fff9df;border:1px solid #f0e6ac;color:#7d6800;font-size:10.5px;display:flex;align-items:center;gap:5px}
+.sim-banner .ic{width:11px;height:11px}
+.help-list{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.help-item{display:flex;gap:11px}
+.help-no{width:24px;height:24px;border-radius:50%;background:var(--black);color:#fff;display:grid;place-items:center;font-family:var(--display);font-size:11px;font-weight:700;flex:none}
+.help-item strong{display:block;font-size:13px;font-weight:600}
+.help-item p{margin:3px 0 0;font-size:11.5px;line-height:1.7;color:var(--muted)}
+.help-note{margin-top:16px;padding:10px 11px;border-radius:7px;background:var(--yellow-wash);border:1px solid #efe4ac;color:#6c590b;font-size:11px;line-height:1.7}
+
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:34px;z-index:200;transform:translate(-50%,18px);
+  display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:999px;
+  background:rgba(15,15,15,.94);color:#fff;font-size:13.5px;font-weight:500;
+  box-shadow:0 16px 40px rgba(0,0,0,.25);opacity:0;pointer-events:none;
+  transition:opacity .2s ease,transform .2s ease;max-width:min(560px,calc(100vw - 32px));
+}
+.toast .ic{width:13px;height:13px;color:var(--yellow)}
+.toast.warn .ic{color:#ffd24d}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast span{line-height:1.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .page{padding-left:28px;padding-right:28px}
+  .topbar{padding-left:24px;padding-right:24px}
+  .platform-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .settings-grid{grid-template-columns:1fr}
+  .pset-extra{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:980px){
+  .app{grid-template-columns:76px minmax(0,1fr)}
+  .sidebar{padding:18px 10px}
+  .brand{justify-content:center;padding-bottom:22px}
+  .brand-copy,.side-label,.side-item span:not(.side-badge){display:none}
+  .side-item{justify-content:center;padding:11px 8px}
+  .side-badge{display:none}
+  .side-bottom{padding:14px 0 0}
+  .local-head,.local-copy,.local-status{display:none}
+  .side-sep{margin:10px 4px}
+  .source-row{grid-template-columns:1fr}
+  .cover-grid{grid-template-columns:1fr}
+  .review-account{grid-template-columns:40px minmax(0,1fr);gap:10px}
+  .review-right{grid-column:2;align-items:flex-start;flex-direction:row;flex-wrap:wrap}
+  .review-right .version{width:100%}
+  .account-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  body{overflow:auto}
+  .app{height:auto;min-height:100vh;grid-template-columns:1fr}
+  .sidebar{position:sticky;top:0;height:auto;flex-direction:row;align-items:center;padding:10px 12px;gap:8px;overflow-x:auto}
+  .brand{padding:0;margin-right:8px}
+  .brand-mark{width:34px;height:34px}
+  .side-nav{flex-direction:row;align-items:center;gap:4px}
+  .side-sep,.side-bottom{display:none}
+  .side-item{width:auto;padding:8px 10px}
+  .side-item span:not(.side-badge){display:none}
+  .main{height:auto;min-height:0}
+  .topbar{position:static;height:auto;padding:11px 16px;flex-wrap:wrap;gap:8px}
+  .top-meta{font-size:11px;gap:7px}
+  .top-meta .top-divider,.top-meta .live-dot,.top-meta .top-meta-label{display:none}
+  .scroll{overflow:visible}
+  .page{padding:18px 16px 30px}
+  .page-title{font-size:27px}
+  .steps{gap:2px}
+  .step-tab{padding-right:14px;margin-right:12px}
+  .step-label small{display:none}
+  .step-label{font-size:13px}
+  .panel-head,.panel-body{padding-left:15px;padding-right:15px}
+  .platform-grid{grid-template-columns:1fr}
+  .cover-grid{grid-template-columns:1fr}
+  .pset-grid,.pset-extra{grid-template-columns:1fr}
+  .review-h2{font-size:24px}
+  .review-title-row{flex-direction:column;gap:8px}
+  .actionbar{position:static;flex-wrap:wrap;padding:12px}
+  .action-buttons{width:100%;margin-left:0;flex-wrap:wrap}
+  .action-buttons .btn-primary{flex:1}
+  .modal{max-height:94vh}
+  .overlay{padding:12px}
+  .modal-head,.modal-body,.modal-foot{padding-left:17px;padding-right:17px}
+  .modal-title{font-size:23px}
+  .readback-body{grid-template-columns:1fr}
+  .table-toolbar .input{width:100%}
+  .material-body > div{grid-template-columns:1fr;gap:2px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important;scroll-behavior:auto !important}
+}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.4-4 3.5-6 7.5-6s7.1 2 7.5 6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M2.8 20c.3-3.6 2.8-5.4 6.2-5.4s5.9 1.8 6.2 5.4"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.2M17.6 14.9c2.2.4 3.5 2 3.7 4.6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r=".8" fill="currentColor" stroke="none"/><circle cx="4" cy="12" r=".8" fill="currentColor" stroke="none"/><circle cx="4" cy="18" r=".8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8"/><path d="M19 14v4a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 18V7a1.5 1.5 0 0 1 1.5-1.5H10"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-2.5v9L16 14"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 16-5-5L5 20"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-file-text" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5z"/><path d="M14 3v5h5M8 12h8M8 16h6"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6zM18.5 14l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 5v4h4M4 13a8 8 0 0 0 14.9 3M20 19v-4h-4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.6 3 8.2 7 10 4-1.8 7-5.4 7-10V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 3 20h18z"/><path d="M12 9v5M12 17.2v.1"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 6.5 12 6.5 21.5 12 21.5 12 18 17.5 12 17.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+</svg>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-name">澜桥发布工作台</div>
+        <div class="brand-sub">LOCAL PUBLISHING STUDIO</div>
+      </div>
+    </div>
+
+    <div class="side-label">工作空间</div>
+    <nav class="side-nav" id="sideNav" aria-label="主导航">
+      <button class="side-item active" type="button" data-view="workspace" title="新建发布">
+        <svg class="ic"><use href="#i-plus"></use></svg><span>新建发布</span>
+      </button>
+      <button class="side-item" type="button" data-view="accounts" title="账号管理">
+        <svg class="ic"><use href="#i-users"></use></svg><span>账号管理</span>
+      </button>
+      <button class="side-item" type="button" data-view="tasks" title="任务记录">
+        <svg class="ic"><use href="#i-list"></use></svg><span>任务记录</span><span class="side-badge" id="taskBadge">45</span>
+      </button>
+      <div class="side-sep"></div>
+      <button class="side-item" type="button" data-view="settings" title="设置与环境检查">
+        <svg class="ic"><use href="#i-sliders"></use></svg><span>设置与环境检查</span>
+      </button>
+    </nav>
+
+    <div class="side-bottom">
+      <div class="local-head"><span class="local-sq"></span>本地工作空间</div>
+      <p class="local-copy">素材与账号保存在这台电脑<br>发布前由你亲自确认</p>
+      <div class="local-status"><i></i><span>CHROME READY · 09:42</span></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="crumbs" id="crumbs"><span>工作空间</span><span class="crumb-sep">/</span><strong>新建发布</strong></div>
+      <div class="top-meta">
+        <span class="live-dot"></span><span class="top-meta-label">本机运行</span>
+        <span class="top-divider"></span>
+        <svg class="ic"><use href="#i-clock"></use></svg><span>北京时间 · UTC+8</span>
+        <button class="proto-badge" type="button" data-action="help">原型 · 模拟数据</button>
+      </div>
+    </header>
+    <div class="scroll" id="scroll">
+      <div class="page" id="page"></div>
+    </div>
+  </main>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="modalRoot"></div>
+
+<input id="videoInput" type="file" accept="video/*" hidden>
+<input id="scriptInput" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" hidden>
+<input id="coverInput43" type="file" accept="image/*" hidden>
+<input id="coverInput34" type="file" accept="image/*" hidden>
+<input id="coverInput169" type="file" accept="image/*" hidden>
+
+<script>
+/* ============================================================
+   Mock state
+   ============================================================ */
+const STEPS = [
+  { no: '01', key: 'platforms', title: '平台与账号', eyebrow: 'PLATFORMS & ACCOUNTS' },
+  { no: '02', key: 'login', title: '登录检查', eyebrow: 'SESSION CHECK' },
+  { no: '03', key: 'content', title: '发布内容', eyebrow: 'PUBLICATION CONTENT' },
+  { no: '04', key: 'review', title: '检查与发布', eyebrow: 'REVIEW & PUBLISH' },
+];
+
+const PLATFORMS = {
+  douyin: {
+    name: '抖音', short: '抖', limit: 20, tagLimit: 6, coverRatios: ['3:4'],
+    publishUrl: 'https://creator.douyin.com/creator-micro/content/upload',
+    manageUrl: 'https://creator.douyin.com/creator-micro/content/manage',
+  },
+  shipin: {
+    name: '视频号', short: '视', limit: 16, tagLimit: 6, coverRatios: ['3:4', '4:3'],
+    publishUrl: 'https://channels.weixin.qq.com/platform/post/create',
+    manageUrl: 'https://channels.weixin.qq.com/platform/post/list',
+  },
+  xiaohongshu: {
+    name: '小红书', short: '红', limit: 20, tagLimit: 6, coverRatios: ['3:4'],
+    publishUrl: 'https://creator.xiaohongshu.com/publish/publish?target=video',
+    manageUrl: 'https://creator.xiaohongshu.com/creator/notemanage',
+  },
+  kuaishou: {
+    name: '快手', short: '快', limit: 30, tagLimit: 4, coverRatios: ['3:4'],
+    publishUrl: 'https://cp.kuaishou.com/article/publish/video?tabType=1',
+    manageUrl: 'https://cp.kuaishou.com/article/manage/video',
+  },
+  bilibili: {
+    name: 'B站', short: 'B', limit: 80, tagLimit: 10, coverRatios: ['4:3', '16:9'],
+    publishUrl: 'https://member.bilibili.com/platform/upload/video/frame',
+    manageUrl: 'https://member.bilibili.com/platform/upload-manager/article',
+  },
+};
+const PLATFORM_ORDER = ['douyin', 'shipin', 'xiaohongshu', 'kuaishou', 'bilibili'];
+const RATIO_LABEL = { '3:4': '竖版 3:4', '4:3': '横版 4:3', '16:9': '横版 16:9' };
+const RATIO_COVER_LABEL = { '3:4': '竖版封面', '4:3': '横版封面', '16:9': '16:9 封面' };
+
+const SCRIPT_TEXT = [
+  '这条视频演示如何把一条已经剪好的本地视频，一次性发布到抖音、视频号、小红书和 B 站。',
+  '工作台只负责发布：选择视频、检查账号、补齐标题简介与封面，再打开真实页面由你确认。',
+  '视频始终引用本地源文件，不复制、不转码；封面按平台要求分别准备横版与竖版。',
+].join('\n\n');
+
+const state = {
+  view: 'workspace',
+  step: 3,
+  accounts: [
+    { id: 'dy-main', platform: 'douyin', name: '何耀澎说AI', role: '主账号', status: 'active', checkedAt: '今天 18:21' },
+    { id: 'sph-main', platform: 'shipin', name: '何耀澎说AI', role: '主账号', status: 'active', checkedAt: '今天 18:22' },
+    { id: 'sph-sub', platform: 'shipin', name: '何耀澎说AI2.0', role: '子账号', status: 'active', checkedAt: '今天 18:22' },
+    { id: 'xhs-main', platform: 'xiaohongshu', name: '何耀澎说AI', role: '主账号', status: 'active', checkedAt: '今天 18:20' },
+    { id: 'ks-main', platform: 'kuaishou', name: '何耀澎说AI', role: '主账号', status: 'logged_out', checkedAt: null },
+    { id: 'bili-main', platform: 'bilibili', name: '何耀澎说AI', role: '主账号', status: 'active', checkedAt: '今天 18:23' },
+  ],
+  selected: new Set(['sph-main', 'sph-sub']),
+  accountCheck: {},
+  loginChecking: false,
+  checkedThisSession: false,
+  lastCheckAt: null,
+  loginTarget: null,
+  title: '自动化短视频多平台发布',
+  description: '一条视频，同步发布到多个平台。公共标题、简介和话题填写一次即可自动同步，平台差异在下方单独补充。',
+  tags: ['自动化发布', '多平台运营', 'AI工具', '自媒体'],
+  tagInput: '',
+  script: {
+    name: '自动化短视频多平台发布.md',
+    size: '4.2 KB',
+    text: SCRIPT_TEXT,
+  },
+  video: {
+    name: '自动化短视频多平台发布.mp4',
+    path: 'D:\\Videos\\demo.mp4',
+    size: '48.6 MB',
+    duration: '00:18',
+    url: 'assets/sample-video.mp4',
+    local: false,
+  },
+  covers: {
+    '4:3': { name: '封面_1440x1080.png', width: 1440, height: 1080, url: '' },
+    '3:4': { name: '封面_1080x1440.png', width: 1080, height: 1440, url: '' },
+    '16:9': null,
+  },
+  overrides: {
+    shipin: { title: '', description: '', options: { original: true, location: '', collection: '' } },
+  },
+  expandedPlatform: 'shipin',
+  extracting: false,
+  fillPhase: 'idle',
+  publish: {},
+  publishMode: 'now',
+  publishAt: '',
+  confirmSelected: new Set(),
+  confirmAck: false,
+  lastPublish: null,
+  taskId: 'be7f67ab',
+  taskBadge: 45,
+  tasks: [
+    { id: 'be7f67ab', title: '自动化短视频多平台发布', platform: '视频号', accounts: 2, status: '待发布', time: '今天 18:42', note: '已填写并暂停' },
+    { id: 'a91c20d4', title: 'AI 口播没人看完？问题在前 3 秒', platform: '抖音 / 小红书 / 视频号', accounts: 3, status: '已发布', time: '昨天 21:16', note: '3 个账号已提交' },
+    { id: '37fe0b81', title: '免费资源搬来卖课就是割韭菜吗', platform: '抖音 / 视频号 / B站', accounts: 4, status: '部分失败', time: '10月31日 22:08', note: 'B站缺少 16:9 封面' },
+    { id: '0c4e9a12', title: '判断一门生意别看情绪', platform: '小红书', accounts: 1, status: '已发布', time: '10月30日 20:37', note: '1 个账号已提交' },
+    { id: '5b2d1e77', title: '短视频前 3 秒怎么留住人', platform: '视频号', accounts: 2, status: '草稿', time: '10月29日 16:02', note: '未填写' },
+  ],
+  taskQuery: '',
+  taskFilter: 'all',
+  settings: {
+    workspace: '~/Documents/澜桥发布工作台',
+    browser: '/Applications/Google Chrome.app',
+    mediaStrategy: 'reference',
+    autoClick: false,
+    deepseekKey: '',
+    defaultMode: 'fill',
+  },
+  envCheckedAt: '今天 18:40',
+  toastTimer: null,
+  busy: false,
+};
+
+/* ============================================================
+   Helpers
+   ============================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+const icon = (name, cls = 'ic') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${name}"></use></svg>`;
+const charLength = value => Array.from(String(value || '')).length;
+const nowLabel = () => {
+  const d = new Date();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+};
+const todayLabel = (date = new Date()) => `今天 ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
+const formatBytes = bytes => {
+  if (!bytes && bytes !== 0) return '—';
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  if (bytes < 1024 * 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  return `${(bytes / 1024 / 1024 / 1024).toFixed(2)} GB`;
+};
+const formatDuration = seconds => {
+  if (!Number.isFinite(seconds)) return '读取中…';
+  const total = Math.max(0, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h ? `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}` : `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+};
+const pick = (value, fallback = '') => (typeof value === 'string' && value.trim() ? value : fallback);
+
+function selectedAccounts() {
+  return state.accounts.filter(account => state.selected.has(account.id));
+}
+function accountsOf(platform) {
+  return state.accounts.filter(account => account.platform === platform);
+}
+function selectedOf(platform) {
+  return accountsOf(platform).filter(account => state.selected.has(account.id));
+}
+function selectedPlatforms() {
+  return PLATFORM_ORDER.filter(platform => selectedOf(platform).length > 0);
+}
+function platformAllSelected(platform) {
+  const list = accountsOf(platform);
+  return list.length > 0 && list.every(account => state.selected.has(account.id));
+}
+function loginFresh() {
+  const list = selectedAccounts();
+  return list.length > 0 && list.every(account => account.status === 'active' && state.accountCheck[account.id] === 'ok');
+}
+function strictestTitlePlatform() {
+  const platforms = selectedPlatforms();
+  if (!platforms.length) return { id: 'shipin', name: '视频号', limit: PLATFORMS.shipin.limit };
+  return platforms.reduce((strict, platform) => {
+    const def = PLATFORMS[platform];
+    return def.limit < strict.limit ? { id: platform, name: def.name, limit: def.limit } : strict;
+  }, (() => {
+    const first = PLATFORMS[platforms[0]];
+    return { id: platforms[0], name: first.name, limit: first.limit };
+  })());
+}
+function storedLoginOk() {
+  const list = selectedAccounts();
+  return list.length > 0 && list.every(account => account.status === 'active');
+}
+function requiredRatios() {
+  const set = new Set();
+  selectedPlatforms().forEach(platform => PLATFORMS[platform].coverRatios.forEach(ratio => set.add(ratio)));
+  if (set.size === 0) {
+    set.add('3:4');
+    set.add('4:3');
+  }
+  return ['3:4', '4:3', '16:9'].filter(ratio => set.has(ratio));
+}
+function missingCovers() {
+  return requiredRatios().filter(ratio => !state.covers[ratio]);
+}
+function platformsUsingRatio(ratio) {
+  return selectedPlatforms().filter(platform => PLATFORMS[platform].coverRatios.includes(ratio));
+}
+function overrideFor(platform) {
+  if (!state.overrides[platform]) {
+    state.overrides[platform] = { title: '', description: '', options: {} };
+  }
+  if (!state.overrides[platform].options) state.overrides[platform].options = {};
+  return state.overrides[platform];
+}
+function sanitizeTitle(platform, value) {
+  let text = String(value ?? '').trim();
+  if (platform === 'shipin') {
+    text = text
+      .replace(/[，,、；;。.!！]/g, ' ')
+      .replace(/[^㐀-鿿A-Za-z0-9\s《》「」『』“”‘’"'：:＋+？?％%℃]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+  return Array.from(text).slice(0, PLATFORMS[platform].limit).join('');
+}
+function effectiveTitle(platform) {
+  const override = overrideFor(platform).title;
+  return sanitizeTitle(platform, override.trim() ? override : state.title);
+}
+function effectiveDescription(platform) {
+  const override = overrideFor(platform).description;
+  return (override.trim() ? override : state.description).trim();
+}
+function effectiveTags(platform) {
+  return state.tags.slice(0, PLATFORMS[platform].tagLimit);
+}
+function contentComplete() {
+  return Boolean(state.video) && Boolean(state.title.trim()) && state.tags.length > 0 && missingCovers().length === 0;
+}
+function stepDone(number) {
+  if (number === 1) return selectedAccounts().length > 0;
+  if (number === 2) return storedLoginOk();
+  if (number === 3) return contentComplete();
+  if (number === 4) {
+    const list = selectedAccounts();
+    return list.length > 0 && list.every(account => ['published', 'scheduled', 'manual'].includes(state.publish[account.id]?.status));
+  }
+  return false;
+}
+function publishStatus(accountId) {
+  return state.publish[accountId]?.status || 'idle';
+}
+function statusMeta(status) {
+  return ({
+    idle: { label: '待填写', cls: 'idle' },
+    filling: { label: '填写中', cls: 'filling' },
+    filled: { label: '待发布', cls: 'filled' },
+    publishing: { label: '提交中', cls: 'publishing' },
+    published: { label: '已发布', cls: 'published' },
+    scheduled: { label: '已预约', cls: 'scheduled' },
+    manual: { label: '已手动发表', cls: 'manual' },
+    failed: { label: '失败', cls: 'failed' },
+  })[status] || { label: status, cls: 'idle' };
+}
+function platformStatusText(platform) {
+  const list = accountsOf(platform);
+  if (!list.length) return { text: '未绑定账号', cls: '' };
+  const active = list.filter(account => account.status === 'active').length;
+  if (active === list.length) return { text: '已登录', cls: 'ok' };
+  if (active > 0) return { text: '部分账号未登录', cls: 'warn' };
+  return { text: '未登录', cls: 'warn' };
+}
+function resetFill() {
+  state.fillPhase = 'idle';
+  state.publish = {};
+  state.lastPublish = null;
+  state.confirmSelected = new Set();
+  state.confirmAck = false;
+}
+
+/* ============================================================
+   Toast & modal
+   ============================================================ */
+function toast(message, kind = 'ok') {
+  const el = $('#toast');
+  el.className = `toast show ${kind}`;
+  el.innerHTML = `${icon(kind === 'warn' ? 'alert' : 'check')}<span>${esc(message)}</span>`;
+  clearTimeout(state.toastTimer);
+  state.toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+function openModal(html) {
+  $('#modalRoot').innerHTML = html;
+  document.body.classList.add('modal-open');
+  const focusable = $('#modalRoot .modal button:not(:disabled), #modalRoot .modal input, #modalRoot .modal select, #modalRoot .modal textarea');
+  if (focusable) setTimeout(() => focusable.focus({ preventScroll: true }), 40);
+}
+function closeModal() {
+  $('#modalRoot').innerHTML = '';
+  document.body.classList.remove('modal-open');
+  state.loginTarget = null;
+}
+
+/* ============================================================
+   Main render
+   ============================================================ */
+const VIEW_META = {
+  workspace: { crumb: '新建发布' },
+  accounts: { crumb: '账号管理' },
+  tasks: { crumb: '任务记录' },
+  settings: { crumb: '设置与环境检查' },
+};
+
+function render(options = {}) {
+  $$('.side-item[data-view]').forEach(item => item.classList.toggle('active', item.dataset.view === state.view));
+  const badge = $('#taskBadge');
+  if (badge) badge.textContent = String(state.taskBadge);
+  const meta = VIEW_META[state.view] || VIEW_META.workspace;
+  $('#crumbs').innerHTML = `<span>工作空间</span><span class="crumb-sep">/</span><strong>${esc(meta.crumb)}</strong>`;
+
+  const page = $('#page');
+  if (state.view === 'workspace') page.innerHTML = renderWorkspace();
+  else if (state.view === 'accounts') page.innerHTML = renderAccountsView();
+  else if (state.view === 'tasks') page.innerHTML = renderTasksView();
+  else page.innerHTML = renderSettingsView();
+
+  if (options.top) $('#scroll').scrollTop = 0;
+}
+
+function renderWorkspace() {
+  const needsCheck = selectedAccounts().length > 0 && !loginFresh();
+  const banner = needsCheck && state.step !== 2
+    ? `<div class="banner">${icon('alert')}<div><strong>${storedLoginOk() ? '已恢复上次草稿，请先重新检查所选账号的登录状态。' : '所选账号中有未登录的账号，请先完成扫码登录。'}</strong>${storedLoginOk() ? ' 上次检查结果不会直接用于本次发布。' : ''}</div><button type="button" data-action="go-step" data-step="2">去检查 →</button></div>`
+    : '';
+  let body = '';
+  if (state.step === 1) body = renderStepPlatforms();
+  else if (state.step === 2) body = renderStepLogin();
+  else if (state.step === 3) body = renderStepContent();
+  else body = renderStepReview();
+  return `${banner}
+    <div class="page-head">
+      <div class="page-eyebrow">NEW PUBLICATION</div>
+      <h1 class="page-title" style="font-size:30px">新建发布</h1>
+      <p class="page-sub">选择账号，准备内容，检查真实页面后发布。</p>
+    </div>
+    ${renderSteps()}
+    ${body}
+    ${renderActionBar()}`;
+}
+
+function renderSteps() {
+  return `<div class="steps" role="tablist" aria-label="发布流程">${STEPS.map((step, index) => {
+    const number = index + 1;
+    const active = state.step === number;
+    const done = stepDone(number) && !active;
+    return `<button class="step-tab ${active ? 'active' : ''} ${done ? 'done' : ''}" type="button" role="tab" aria-selected="${active}" data-action="go-step" data-step="${number}">
+      <span class="step-no">${done ? icon('check') : step.no}</span>
+      <span class="step-label">${step.title}<small>${step.eyebrow}</small></span>
+    </button>`;
+  }).join('')}</div>`;
+}
+
+/* ============================================================
+   Step 01 — platforms & accounts
+   ============================================================ */
+function renderStepPlatforms() {
+  const allSelected = state.accounts.length > 0 && state.accounts.every(account => state.selected.has(account.id));
+  return `<section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">这次发布到哪里？</h2>
+        <p class="panel-sub">只检查你本次选中的平台和账号。一个平台可以绑定多个账号。</p>
+      </div>
+      <div class="panel-head-meta">
+        <span class="sel-count">已选 <b>${selectedAccounts().length}</b> 个账号</span>
+        <button class="btn btn-sm" type="button" data-action="select-all">${allSelected ? '取消全选' : '全选账号'}</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="platform-grid">${PLATFORM_ORDER.map(renderPlatformCard).join('')}</div>
+      <div class="inline-note">${icon('info')}<span>发布时会逐个账号打开真实页面。快手最多 4 个话题，B站最多 10 个；标题和封面会按各平台要求自动适配。</span></div>
+    </div>
+  </section>`;
+}
+
+function renderPlatformCard(platform) {
+  const def = PLATFORMS[platform];
+  const list = accountsOf(platform);
+  const chosen = selectedOf(platform);
+  const selected = chosen.length > 0;
+  const all = platformAllSelected(platform);
+  const status = platformStatusText(platform);
+  return `<article class="platform-card ${selected ? 'selected' : ''}">
+    <button class="platform-pick" type="button" data-action="toggle-platform" data-platform="${platform}" aria-pressed="${all}">
+      <div class="platform-top">
+        <span class="platform-logo p-${platform}">${def.short}</span>
+        <span class="pick-check">${all ? icon('check') : ''}</span>
+      </div>
+      <div class="platform-name">${def.name}</div>
+      <div class="platform-account-lines">
+        ${list.length ? list.map(account => `<span class="${account.status === 'active' ? '' : 'off'}"><i></i>${esc(account.name)} <em>${account.role}</em></span>`).join('') : '<span class="muted">还没有绑定账号</span>'}
+      </div>
+      <div class="platform-foot">
+        <span class="${status.cls}">${status.text}</span>
+        <span>${chosen.length ? `已选 ${chosen.length} 个账号` : '点击选择'}</span>
+      </div>
+    </button>
+    <button class="platform-add" type="button" data-action="add-account" data-platform="${platform}">${icon('plus')} 添加账号</button>
+  </article>`;
+}
+
+/* ============================================================
+   Step 02 — login check
+   ============================================================ */
+function renderStepLogin() {
+  const list = selectedAccounts();
+  const allOk = list.length > 0 && list.every(account => state.accountCheck[account.id] === 'ok');
+  return `<section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">本次发布账号</h2>
+        <p class="panel-sub">逐一确认登录状态。检查只读取登录态，不会发布内容。</p>
+      </div>
+      <div class="panel-head-meta"><span class="badge-soft">${list.length} 个账号</span></div>
+    </div>
+    <div class="panel-body">
+      ${list.length ? `<div class="login-list">${list.map(renderLoginRow).join('')}</div>` : `<div class="empty-inline">${icon('users')}<span>还没有选择账号，请先回到「平台与账号」勾选。</span><button class="btn btn-sm" type="button" data-action="go-step" data-step="1">去选择</button></div>`}
+      ${allOk
+        ? `<div class="inline-note ok">${icon('check')}<span>全部账号登录正常，可以继续准备内容。</span></div>`
+        : `<div class="inline-note">${icon('info')}<span>首次使用需要扫码登录；之后工作台会复用本机浏览器 profile，无需重复扫码。</span></div>`}
+    </div>
+    <div class="panel-foot">
+      <button class="btn btn-primary" type="button" data-action="start-check" ${state.loginChecking || !list.length ? 'disabled' : ''}>
+        ${state.loginChecking ? `${icon('refresh', 'ic spin')}正在检查…` : `${icon('shield')}${state.checkedThisSession ? '重新检查' : '检查登录状态'}`}
+      </button>
+      <button class="btn" type="button" data-action="go-step" data-step="3" ${!list.length ? 'disabled' : ''}>继续到发布内容 ${icon('arrow-right')}</button>
+    </div>
+  </section>
+  <section class="panel panel-note">
+    <div class="panel-body note-list">
+      <div class="inline-note">${icon('info')}<span>登录态只保存在本机 <code>browser-data/accounts/&lt;账号&gt;</code>，每个账号独立 profile，不会写入任务数据。</span></div>
+      <div class="inline-note warn">${icon('alert')}<span>遇到扫码、短信或安全验证时，请在打开的浏览器中手动完成；应用不会绕过验证。</span></div>
+    </div>
+  </section>`;
+}
+
+function renderLoginRow(account) {
+  const def = PLATFORMS[account.platform];
+  const checked = state.accountCheck[account.id];
+  let cls = 'stale';
+  let text = `已登录 · 上次检查 ${account.checkedAt || '—'}`;
+  if (checked === 'checking') { cls = 'checking'; text = '检查中…'; }
+  else if (checked === 'ok') { cls = 'ok'; text = '已登录 · 本次已检查'; }
+  else if (checked === 'fail') { cls = 'err'; text = '需要重新登录'; }
+  else if (account.status !== 'active') { cls = 'err'; text = '未登录'; }
+  return `<div class="login-row">
+    <span class="platform-logo sm p-${account.platform}">${def.short}</span>
+    <div class="login-info">
+      <strong>${esc(account.name)} <span class="role-tag">${account.role}</span></strong>
+      <span>${def.name} · ${account.status === 'active' ? '登录态保存在本机' : '需要扫码登录'}</span>
+    </div>
+    <span class="login-state ${cls}"><i></i>${text}</span>
+    <div class="login-actions">
+      <button class="btn btn-sm" type="button" data-action="login-account" data-account="${account.id}" ${state.loginChecking ? 'disabled' : ''}>${account.status === 'active' ? '重新登录' : '扫码登录'}</button>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   Step 03 — content
+   ============================================================ */
+function renderStepContent() {
+  return `${renderCommonContent()}
+    ${renderCoverPanel()}
+    ${renderPlatformSettingPanel()}`;
+}
+
+function renderCommonContent() {
+  const platforms = selectedPlatforms();
+  const strict = strictestTitlePlatform();
+  const titleOver = charLength(state.title) > strict.limit;
+  return `<section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">公共内容</h2>
+        <p class="panel-sub">填写一次，标题、简介和话题自动同步到所选平台。</p>
+      </div>
+      <div class="panel-head-meta"><span class="badge-soft">${platforms.length} 个平台 · ${selectedAccounts().length} 个账号</span></div>
+    </div>
+    <div class="panel-body">
+      <div class="source-row">
+        <div class="source-card">
+          <div class="source-icon">${icon('file-text')}</div>
+          <div class="source-copy">
+            <div class="source-name">${esc(state.script.name)}</div>
+            <div class="source-meta">文稿 · ${state.script.size} · 可提取标题与简介</div>
+          </div>
+          <button class="btn btn-sm" type="button" data-action="pick-script">更换文稿</button>
+        </div>
+        <div class="source-card">
+          <button class="video-thumb" type="button" data-action="play-video" aria-label="预览本地视频">${icon('play')}</button>
+          <div class="source-copy">
+            <div class="source-name">${esc(state.video.name)}</div>
+            <div class="source-meta">${state.video.duration} · ${state.video.size} · 引用源文件，不复制</div>
+          </div>
+          <button class="btn btn-sm" type="button" data-action="pick-video">重新选择</button>
+        </div>
+      </div>
+      <div class="video-path">${icon('folder')}<span>${esc(state.video.path)}</span></div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="commonTitle">标题</label>
+          <span class="field-hint" data-common-title-hint>${charLength(state.title)} 字 · ${strict.name}上限 ${strict.limit} 字，发布时自动适配</span>
+        </div>
+        <input id="commonTitle" class="input title-input" data-field="common-title" value="${esc(state.title)}" placeholder="输入公共标题">
+        ${titleOver ? `<div class="field-foot"><span class="field-hint warn">公共标题超过${strict.name}上限，发布会按平台自动截断；可在下方平台专属设置中单独改写。</span></div>` : ''}
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <label class="field-label" for="commonDescription">简介</label>
+          <div class="field-inline">
+            <button class="btn btn-sm" type="button" data-action="extract-summary" ${state.extracting ? 'disabled' : ''}>${state.extracting ? `${icon('refresh', 'ic spin')}提取中…` : `${icon('sparkles')}提取简介`}</button>
+            <span class="api-hint">使用 DeepSeek API</span>
+          </div>
+        </div>
+        <textarea id="commonDescription" class="textarea" data-field="common-description" rows="4" maxlength="500" placeholder="输入视频简介">${esc(state.description)}</textarea>
+        <div class="field-foot"><span class="field-hint">发布前会按各平台简介上限自动截断。</span><span class="char-counter"><span data-counter="description">${charLength(state.description)}</span> / 500</span></div>
+      </div>
+
+      <div class="field">
+        <div class="field-head">
+          <span class="field-label">话题</span>
+          <span class="field-hint">${state.tags.length} / 6</span>
+        </div>
+        <div class="tag-box" id="tagBox">
+          ${state.tags.map(tag => `<span class="tag-chip">${esc(tag)}<button type="button" data-action="remove-tag" data-tag="${esc(tag)}" aria-label="删除话题 ${esc(tag)}">${icon('x')}</button></span>`).join('')}
+          <input class="tag-input" id="tagInput" data-field="tag-input" value="${esc(state.tagInput)}" placeholder="输入话题，回车添加" aria-label="输入话题">
+        </div>
+        <div class="field-hint hint-block">每个话题可以单独删除；支持逗号分隔和批量粘贴。发布时按平台上限取前 N 个。</div>
+      </div>
+    </div>
+  </section>`;
+}
+
+function renderCoverPanel() {
+  const missing = missingCovers();
+  return `<section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">封面素材</h2>
+        <p class="panel-sub">横版与竖版各选一张，自动用于对应平台。保持原图，不自动裁剪。</p>
+      </div>
+      <div class="panel-head-meta"><span class="badge-soft">${requiredRatios().map(ratio => RATIO_LABEL[ratio]).join(' + ')}</span></div>
+    </div>
+    <div class="panel-body">
+      <div class="cover-grid ${requiredRatios().includes('16:9') ? 'three' : ''}">
+        ${renderCoverCard('4:3')}
+        ${renderCoverCard('3:4')}
+        ${requiredRatios().includes('16:9') ? renderCoverCard('16:9') : ''}
+      </div>
+      ${missing.length ? `<div class="inline-note warn">${icon('alert')}<span>缺少 ${missing.map(ratio => RATIO_COVER_LABEL[ratio]).join('、')}；发布时平台会改用视频首帧，建议先补齐。</span></div>` : ''}
+    </div>
+  </section>`;
+}
+
+function renderCoverCard(ratio) {
+  const asset = state.covers[ratio];
+  const users = platformsUsingRatio(ratio).map(platform => PLATFORMS[platform].name);
+  const label = RATIO_COVER_LABEL[ratio];
+  const sub = users.length ? `自动用于 ${users.join(' / ')}` : '当前所选平台未使用此比例';
+  const shape = ratio === '3:4' ? 'vertical' : ratio === '16:9' ? 'wide' : '';
+  const hint = users.length
+    ? `${users.join('、')}要求 ${ratio}，保持原图，不自动裁剪。`
+    : '当前所选平台未使用此比例，可保留作为备用。';
+  return `<div class="cover-card">
+    <div class="cover-card-head">
+      <div class="cover-card-title">
+        <div class="cover-label">${label}</div>
+        <div class="cover-sub">${sub}</div>
+      </div>
+      <button class="btn btn-sm" type="button" data-action="pick-cover" data-ratio="${ratio}">${asset ? '替换' : '选择'}</button>
+    </div>
+    ${asset
+      ? `<div class="cover-shot ${shape}" data-action="preview-cover" data-ratio="${ratio}" role="button" tabindex="0" aria-label="预览${label}">
+          ${asset.url ? `<img class="cover-image" src="${esc(asset.url)}" alt="${label}">` : renderCoverArt(ratio)}
+          <button class="cover-x" type="button" data-action="remove-cover" data-ratio="${ratio}" aria-label="移除${label}">${icon('x')}</button>
+        </div>`
+      : `<button class="cover-empty ${shape}" type="button" data-action="pick-cover" data-ratio="${ratio}">
+          ${icon('image')}<span>选择${label}</span><span>保持原图，不裁剪</span>
+        </button>`}
+    <div class="cover-foot">
+      <span class="cover-file">${asset ? esc(asset.name) : '未选择'}</span>
+      <span>${asset ? `${asset.width} × ${asset.height}` : '—'}</span>
+    </div>
+    <div class="cover-hint">${icon('image')} ${hint}</div>
+  </div>`;
+}
+
+function renderCoverArt(ratio) {
+  const vertical = ratio === '3:4';
+  return `<div class="cover-photo"></div>
+    <div class="cover-scrim"></div>
+    <div class="cover-copy">
+      <div class="cover-kicker">LOCAL PUBLISHING</div>
+      <span class="cover-line">自动化</span>
+      <span class="cover-line">短视频发布</span>
+      <span class="cover-badge">免费内测中</span>
+    </div>
+    ${vertical ? '' : `<span class="cover-play">${icon('play')}</span>`}`;
+}
+
+function renderPlatformSettingPanel() {
+  const platforms = selectedPlatforms();
+  return `<section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 class="panel-title">平台专属设置</h2>
+        <p class="panel-sub">公共标题、简介、话题和封面已自动继承，这里只需补充平台专属信息。</p>
+      </div>
+      <div class="panel-head-meta"><span class="badge-soft">${platforms.length} 个平台</span></div>
+    </div>
+    <div class="panel-body">
+      ${platforms.length ? platforms.map(renderPlatformSetting).join('') : `<div class="empty-inline">${icon('users')}<span>还没有选择平台。回到「平台与账号」勾选后会在这里出现专属设置。</span><button class="btn btn-sm" type="button" data-action="go-step" data-step="1">去选择</button></div>`}
+    </div>
+  </section>`;
+}
+
+function renderPlatformSetting(platform) {
+  const def = PLATFORMS[platform];
+  const ov = overrideFor(platform);
+  const open = state.expandedPlatform === platform;
+  const titleValue = ov.title || state.title;
+  const descValue = ov.description || '';
+  const accounts = selectedOf(platform);
+  const ratioText = def.coverRatios.map(ratio => RATIO_LABEL[ratio]).join(' + ');
+  return `<div class="pset ${open ? 'open' : ''}">
+    <button class="pset-head" type="button" data-action="toggle-pset" data-platform="${platform}" aria-expanded="${open}">
+      <span class="platform-logo sm p-${platform}">${def.short}</span>
+      <span class="pset-title">
+        <strong>${def.name}</strong>
+        <small>${accounts.length} 个账号 · 标题上限 ${def.limit} 字 · 话题上限 ${def.tagLimit} 个 · 封面 ${ratioText}</small>
+      </span>
+      <span class="pset-chips">
+        ${ov.title.trim() ? '<span class="pill-warn">标题已覆盖</span>' : '<span class="pill-soft">继承公共内容</span>'}
+      </span>
+      ${icon(open ? 'chevron-up' : 'chevron-down')}
+    </button>
+    ${open ? `<div class="pset-body">
+      <div class="pset-grid">
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="title-${platform}">标题</label>
+            <span class="char-counter" data-override-counter="${platform}">${charLength(titleValue)} / ${def.limit}</span>
+          </div>
+          <input id="title-${platform}" class="input" data-field="override-title" data-platform="${platform}" value="${esc(titleValue)}" maxlength="${def.limit}" placeholder="继承公共标题">
+          <div class="mini-note">${ov.title.trim() ? `已覆盖公共标题 <button class="link-btn" type="button" data-action="restore-title" data-platform="${platform}">恢复</button>` : '继承公共标题，修改后仅对当前平台生效'}</div>
+        </div>
+        <div class="field">
+          <div class="field-head">
+            <label class="field-label" for="desc-${platform}">简介</label>
+            <span class="char-counter" data-override-desc-counter="${platform}">${charLength(descValue)} / 500</span>
+          </div>
+          <textarea id="desc-${platform}" class="textarea compact" data-field="override-description" data-platform="${platform}" maxlength="500" placeholder="${esc(state.description.slice(0, 50))}">${esc(descValue)}</textarea>
+          <div class="mini-note">留空则继承公共简介</div>
+        </div>
+      </div>
+      <div class="pset-extra">${renderPlatformExtras(platform)}</div>
+      <div class="pset-foot">
+        <span>话题继承公共话题：共 ${state.tags.length} 个，发布时取前 ${def.tagLimit} 个</span>
+        <span>封面：${ratioText} · 保持原图</span>
+      </div>
+    </div>` : ''}
+  </div>`;
+}
+
+function renderPlatformExtras(platform) {
+  const options = overrideFor(platform).options;
+  if (platform === 'douyin') {
+    return `<label class="mini-field"><span>位置</span><input class="input" data-field="pset-option" data-platform="douyin" data-option="location" value="${esc(options.location || '')}" placeholder="不添加位置"></label>
+      <label class="mini-field"><span>合集</span><input class="input" data-field="pset-option" data-platform="douyin" data-option="collection" value="${esc(options.collection || '')}" placeholder="不加入合集"></label>
+      <div class="mini-field"><span>发布后</span><div class="switch-row"><label class="switch"><input type="checkbox" data-field="pset-toggle" data-platform="douyin" data-option="sync" ${options.sync ? 'checked' : ''}><span></span></label>同步到主页</div></div>`;
+  }
+  if (platform === 'kuaishou') {
+    return `<label class="mini-field"><span>位置</span><input class="input" data-field="pset-option" data-platform="kuaishou" data-option="location" value="${esc(options.location || '')}" placeholder="不添加位置"></label>
+      <label class="mini-field"><span>合集</span><input class="input" data-field="pset-option" data-platform="kuaishou" data-option="collection" value="${esc(options.collection || '')}" placeholder="不加入合集"></label>
+      <div class="mini-field"><span>可见范围</span><select class="select" data-field="pset-option" data-platform="kuaishou" data-option="visibility"><option value="public" ${(options.visibility || 'public') === 'public' ? 'selected' : ''}>公开</option><option value="friends" ${options.visibility === 'friends' ? 'selected' : ''}>仅好友</option><option value="private" ${options.visibility === 'private' ? 'selected' : ''}>仅自己</option></select></div>`;
+  }
+  if (platform === 'xiaohongshu') {
+    return `<label class="mini-field"><span>位置</span><input class="input" data-field="pset-option" data-platform="xiaohongshu" data-option="location" value="${esc(options.location || '')}" placeholder="不添加位置"></label>
+      <label class="mini-field"><span>合集</span><input class="input" data-field="pset-option" data-platform="xiaohongshu" data-option="collection" value="${esc(options.collection || '')}" placeholder="不加入合集"></label>
+      <div class="mini-field"><span>内容类型</span><select class="select" data-field="pset-option" data-platform="xiaohongshu" data-option="type"><option value="video" ${(options.type || 'video') === 'video' ? 'selected' : ''}>视频笔记</option><option value="normal" ${options.type === 'normal' ? 'selected' : ''}>普通笔记</option></select></div>`;
+  }
+  if (platform === 'shipin') {
+    return `<div class="mini-field"><span>原创声明</span><div class="switch-row"><label class="switch"><input type="checkbox" data-field="pset-toggle" data-platform="shipin" data-option="original" ${options.original !== false ? 'checked' : ''}><span></span></label>声明原创</div></div>
+      <label class="mini-field"><span>位置</span><input class="input" data-field="pset-option" data-platform="shipin" data-option="location" value="${esc(options.location || '')}" placeholder="不添加位置"></label>
+      <label class="mini-field"><span>合集</span><input class="input" data-field="pset-option" data-platform="shipin" data-option="collection" value="${esc(options.collection || '')}" placeholder="不加入合集"></label>`;
+  }
+  return `<label class="mini-field"><span>分区</span><select class="select" data-field="pset-option" data-platform="bilibili" data-option="category"><option value="knowledge" ${(options.category || 'knowledge') === 'knowledge' ? 'selected' : ''}>知识</option><option value="tech" ${options.category === 'tech' ? 'selected' : ''}>科技</option><option value="business" ${options.category === 'business' ? 'selected' : ''}>财经商业</option><option value="life" ${options.category === 'life' ? 'selected' : ''}>生活</option></select></label>
+    <label class="mini-field"><span>创作声明</span><select class="select" data-field="pset-option" data-platform="bilibili" data-option="declaration"><option value="" ${!options.declaration ? 'selected' : ''}>不声明</option><option value="ai" ${options.declaration === 'ai' ? 'selected' : ''}>含 AI 生成内容</option><option value="sponsor" ${options.declaration === 'sponsor' ? 'selected' : ''}>含商业推广</option></select></label>
+    <label class="mini-field"><span>合集</span><input class="input" data-field="pset-option" data-platform="bilibili" data-option="collection" value="${esc(options.collection || '')}" placeholder="不加入合集"></label>`;
+}
+
+/* ============================================================
+   Step 04 — review
+   ============================================================ */
+function renderStepReview() {
+  const list = selectedAccounts();
+  const missing = missingCovers();
+  const allFilled = list.length > 0 && list.every(account => publishStatus(account.id) === 'filled');
+  const allDone = list.length > 0 && list.every(account => ['published', 'scheduled', 'manual'].includes(publishStatus(account.id)));
+  const checks = [
+    { ok: Boolean(state.video), label: '视频' },
+    { ok: missing.length === 0, label: missing.length ? `封面缺 ${missing.map(ratio => RATIO_LABEL[ratio]).join('、')}` : '封面' },
+    { ok: Boolean(state.title.trim()), label: '标题' },
+    { ok: state.tags.length > 0, label: '话题' },
+    { ok: loginFresh(), label: loginFresh() ? '账号' : '账号待检查' },
+  ];
+  return `<div class="review-head">
+    <div class="review-title-row">
+      <div>
+        <div class="page-eyebrow">REVIEW & PUBLISH</div>
+        <h2 class="review-h2">填写结果与真实页面</h2>
+        <p class="page-sub">${esc(state.title)} · ${list.length} 个账号</p>
+      </div>
+      <button class="task-chip" type="button" data-action="copy-task">任务 ${state.taskId} ${icon('copy')}</button>
+    </div>
+    <details class="material-source">
+      <summary>${icon('folder')} 素材位置 <span>引用源文件，不复制视频</span>${icon('chevron-down', 'ic chev')}</summary>
+      <div class="material-body">
+        <div><span>视频</span><code>${esc(state.video.path)}</code></div>
+        <div><span>竖版封面</span><code>${state.covers['3:4'] ? esc(state.covers['3:4'].name) : '未选择'}</code></div>
+        <div><span>横版封面</span><code>${state.covers['4:3'] ? esc(state.covers['4:3'].name) : '未选择'}</code></div>
+        ${state.covers['16:9'] ? `<div><span>16:9 封面</span><code>${esc(state.covers['16:9'].name)}</code></div>` : ''}
+      </div>
+    </details>
+    <div class="check-chips">${checks.map(check => `<span class="check-chip ${check.ok ? 'ok' : 'warn'}">${icon(check.ok ? 'check' : 'alert')}${esc(check.label)}</span>`).join('')}</div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-body review-body">
+      ${list.length ? list.map(renderReviewAccount).join('') : `<div class="empty-inline">${icon('users')}<span>还没有选择账号，请先回到「平台与账号」勾选。</span><button class="btn btn-sm" type="button" data-action="go-step" data-step="1">去选择</button></div>`}
+    </div>
+  </section>
+
+  ${state.lastPublish ? renderPublishResult() : ''}
+
+  <div class="publish-notes">
+    <div class="inline-note">${icon('shield')}<span>发布时会打开本机 Chrome / Edge；遇到扫码、短信或安全验证，请在浏览器中手动完成。应用不会绕过验证。</span></div>
+    <div class="inline-note">${icon('info')}<span>平台会依次串行填写或发布；填写并暂停时会保留窗口，待你复核后再确认。</span></div>
+  </div>
+
+  ${allDone ? `<div class="inline-note ok" style="margin-top:12px">${icon('check')}<span>本次发布已完成，可以在任务记录中查看结果。</span></div>` : ''}`;
+}
+
+function renderReviewAccount(account) {
+  const def = PLATFORMS[account.platform];
+  const status = publishStatus(account.id);
+  const meta = statusMeta(status);
+  const progress = state.publish[account.id]?.progress || 0;
+  const at = state.publish[account.id]?.at || '';
+  const title = effectiveTitle(account.platform);
+  const tags = effectiveTags(account.platform);
+  const covers = def.coverRatios.map(ratio => RATIO_LABEL[ratio]).join(' + ');
+  let stage = '尚未填写。点击下方「填写并暂停」后会在真实页面中自动填写标题、简介和封面。';
+  let stageCls = '';
+  if (status === 'filling') { stage = `正在填写真实页面 · ${progress}%`; stageCls = 'warn'; }
+  else if (status === 'filled') { stage = '当前阶段：已填写并暂停，请查看真实页面。'; stageCls = 'warn'; }
+  else if (status === 'publishing') { stage = `正在提交发布 · ${progress}%`; stageCls = 'warn'; }
+  else if (status === 'published') { stage = `已于 ${at || nowLabel()} 提交到平台。`; stageCls = 'ok'; }
+  else if (status === 'scheduled') { stage = `已设置平台原生预约 · ${at || '稍后'}`; stageCls = 'ok'; }
+  else if (status === 'manual') { stage = `已在网页手动发表 · ${at || nowLabel()}`; stageCls = 'ok'; }
+  else if (status === 'failed') { stage = state.publish[account.id]?.error || '发布失败，请重新检查页面。'; stageCls = 'warn'; }
+  const canViewPage = !['idle'].includes(status) || state.fillPhase === 'filled';
+  const done = ['published', 'scheduled', 'manual'].includes(status);
+  return `<div class="review-account" data-account="${account.id}">
+    <span class="platform-logo p-${account.platform}">${def.short}</span>
+    <div class="review-info">
+      <div class="review-name">
+        <strong>${esc(account.name)}</strong>
+        <span class="role-tag">${account.role}</span>
+        ${account.status !== 'active' ? '<span class="pill-warn">未登录</span>' : ''}
+      </div>
+      <div class="review-meta">${def.name} · 标题 ${charLength(title)} 字 · 话题 ${tags.length} 个 · 封面 ${covers}</div>
+      <div class="review-stage ${stageCls}">${stage}</div>
+      ${['filling', 'publishing'].includes(status) ? `<div class="row-progress"><span style="width:${progress}%"></span></div>` : ''}
+      ${done || status === 'filled' ? renderReadback(account, title, tags) : ''}
+    </div>
+    <div class="review-right">
+      <span class="status-pill ${meta.cls}"><i></i>${meta.label}</span>
+      <div class="review-buttons">
+        <button class="btn btn-sm" type="button" data-action="open-real-page" data-account="${account.id}" ${canViewPage ? '' : 'disabled'}>${icon('external')} 查看真实页面</button>
+        ${status === 'filled' ? `<button class="btn btn-sm btn-ghost" type="button" data-action="mark-manual" data-account="${account.id}">已在网页手动发表</button>` : ''}
+        ${done ? `<button class="btn btn-sm btn-ghost" type="button" data-action="open-works" data-account="${account.id}">打开作品页 ${icon('external')}</button>` : ''}
+      </div>
+      <span class="version">页面适配版本：2026.09.18.1</span>
+    </div>
+  </div>`;
+}
+
+function renderReadback(account, title, tags) {
+  const def = PLATFORMS[account.platform];
+  return `<details class="readback">
+    <summary>查看页面读取结果</summary>
+    <div class="readback-body">
+      <div><span>页面标题</span><strong>${esc(title)}</strong></div>
+      <div><span>简介字数</span><strong>${charLength(effectiveDescription(account.platform))}</strong></div>
+      <div><span>话题数量</span><strong>${tags.length} / ${def.tagLimit}</strong></div>
+      <div><span>封面</span><strong>${def.coverRatios.map(ratio => RATIO_LABEL[ratio]).join(' + ')}</strong></div>
+      <div><span>登录账号</span><strong>${esc(account.name)}</strong></div>
+      <div><span>读取时间</span><strong>${todayLabel()}:42</strong></div>
+    </div>
+  </details>`;
+}
+
+function renderPublishResult() {
+  const result = state.lastPublish;
+  return `<section class="panel result-panel">
+    <div class="result-head">
+      <div>
+        <h2 class="panel-title">本次发布结果</h2>
+        <p class="panel-sub">${esc(result.summary)}</p>
+      </div>
+      <div class="panel-head-meta"><span class="status-pill published"><i></i>${result.mode === 'schedule' ? '已预约' : '已完成'}</span></div>
+    </div>
+    <div class="result-list">
+      ${result.rows.map(row => `<div class="result-row">
+        <span class="platform-logo tiny p-${row.platform}">${PLATFORMS[row.platform].short}</span>
+        <div class="result-account"><strong>${esc(row.name)} · ${row.role}</strong><span>${PLATFORMS[row.platform].name} · ${row.message}</span></div>
+        <span class="result-time">${esc(row.at)}</span>
+        <button class="btn btn-sm btn-ghost" type="button" data-action="open-works" data-account="${row.accountId}">作品页 ${icon('external')}</button>
+      </div>`).join('')}
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   Action bar
+   ============================================================ */
+function renderActionBar() {
+  const count = selectedAccounts().length;
+  const platforms = selectedPlatforms().map(platform => PLATFORMS[platform].name).join(' / ') || '未选择平台';
+  const selected = selectedAccounts();
+  const allFilled = selected.length > 0 && selected.every(account => publishStatus(account.id) === 'filled');
+  const allDone = selected.length > 0 && selected.every(account => ['published', 'scheduled', 'manual'].includes(publishStatus(account.id)));
+  let primary = '';
+  if (state.step === 1) {
+    primary = `<button class="btn btn-primary" type="button" data-action="go-step" data-step="2" ${count ? '' : 'disabled'}>下一步：登录检查 ${icon('arrow-right')}</button>`;
+  } else if (state.step === 2) {
+    primary = `<button class="btn btn-primary" type="button" data-action="go-step" data-step="3" ${!count ? 'disabled' : ''}>下一步：发布内容 ${icon('arrow-right')}</button>`;
+  } else if (state.step === 3) {
+    primary = `<button class="btn btn-primary" type="button" data-action="go-step" data-step="4" ${count ? '' : 'disabled'}>下一步：检查与发布 ${icon('arrow-right')}</button>`;
+  } else if (state.step === 4) {
+    if (allDone) {
+      primary = `<button class="btn btn-primary" type="button" disabled>${icon('check')}本次已完成</button>`;
+    } else if (state.fillPhase === 'filled' || allFilled) {
+      primary = `<button class="btn btn-primary" type="button" data-action="confirm-publish" ${count ? '' : 'disabled'}>确认发布 ${icon('arrow-right')}</button>`;
+    } else {
+      primary = `<button class="btn btn-primary" type="button" data-action="fill-pages" ${count ? '' : 'disabled'}>${state.fillPhase === 'filling' ? `${icon('refresh', 'ic spin')}正在填写…` : '填写并暂停'}</button>`;
+    }
+  }
+  return `<div class="actionbar">
+    <div class="action-summary">
+      <span class="sum-strong">${count} 个账号</span><span class="sum-dot"></span><span>${esc(platforms)}</span>
+      ${loginFresh()
+        ? `<span class="sum-ok">${icon('check')}登录已检查</span>`
+        : `<button class="sum-warn" type="button" data-action="go-step" data-step="2">${icon('alert')}登录待检查</button>`}
+      ${missingCovers().length ? `<span class="sum-warn">${icon('alert')}封面待补齐</span>` : ''}
+    </div>
+    <div class="action-buttons">
+      ${state.step > 1 ? `<button class="btn" type="button" data-action="go-step" data-step="${state.step - 1}">${icon('arrow-left')}上一步</button>` : ''}
+      <button class="btn" type="button" data-action="save-draft">保存草稿</button>
+      ${primary}
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   Accounts view
+   ============================================================ */
+function renderAccountsView() {
+  return `<div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <div class="page-eyebrow">LOCAL ACCOUNTS</div>
+        <h1 class="page-title" style="font-size:30px">账号管理</h1>
+        <p class="page-sub">每个账号使用独立的浏览器 profile 保存登录态，扫码一次后可长期复用。</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn btn-sm" type="button" data-action="refresh-check">${icon('refresh')}刷新状态</button>
+      </div>
+    </div>
+  </div>
+  <div class="account-grid">
+    ${PLATFORM_ORDER.map(platform => {
+      const def = PLATFORMS[platform];
+      const list = accountsOf(platform);
+      const status = platformStatusText(platform);
+      return `<article class="account-card">
+        <div class="account-card-head">
+          <span class="platform-logo p-${platform}">${def.short}</span>
+          <div class="account-card-title"><strong>${def.name}</strong><span>${list.length} 个账号 · ${status.text}</span></div>
+          <button class="btn btn-sm" type="button" data-action="add-account" data-platform="${platform}">${icon('plus')}添加账号</button>
+        </div>
+        <div class="account-list">
+          ${list.length ? list.map(account => `<div class="account-item">
+            <span class="account-avatar">${esc(account.name.slice(0, 1) || '账')}</span>
+            <div class="account-item-info">
+              <strong>${esc(account.name)}</strong>
+              <span class="${account.status === 'active' ? 'on' : 'off'}">${account.role} · ${account.status === 'active' ? `已登录 · ${account.checkedAt || '未检查'}` : '未登录，需要扫码'}</span>
+            </div>
+            <div class="account-item-actions">
+              <button class="btn btn-sm" type="button" data-action="login-account" data-account="${account.id}">${account.status === 'active' ? '重新登录' : '扫码登录'}</button>
+            </div>
+          </div>`).join('') : `<div class="account-item"><span class="empty-inline" style="border:0;background:transparent;padding:8px 0">${icon('user')}还没有绑定账号</span></div>`}
+        </div>
+        <div class="account-card-foot">
+          <span>登录态保存在本机浏览器 profile</span>
+          <span class="mono">${def.publishUrl.replace('https://', '').split('/')[0]}</span>
+        </div>
+      </article>`;
+    }).join('')}
+  </div>
+  <section class="panel panel-note" style="margin-top:16px">
+    <div class="panel-body note-list">
+      <div class="inline-note">${icon('info')}<span>登录态只保存在本机 <code>browser-data/accounts/&lt;账号&gt;</code>，不会写入数据库，也不会暴露给渲染层。</span></div>
+      <div class="inline-note warn">${icon('alert')}<span>遇到短信或安全验证时，请在浏览器窗口中手动完成；应用不会自动填写或绕过验证。</span></div>
+    </div>
+  </section>`;
+}
+
+/* ============================================================
+   Tasks view
+   ============================================================ */
+function taskStatusClass(status) {
+  if (status === '已发布' || status === '已预约') return 'published';
+  if (status === '待发布') return 'filled';
+  if (status === '部分失败') return 'failed';
+  return 'idle';
+}
+function filteredTasks() {
+  const keyword = state.taskQuery.trim().toLowerCase();
+  return state.tasks.filter(task => {
+    if (keyword && !`${task.title} ${task.platform} ${task.id}`.toLowerCase().includes(keyword)) return false;
+    if (state.taskFilter === 'active' && !['待发布', '草稿'].includes(task.status)) return false;
+    if (state.taskFilter === 'done' && !['已发布', '已预约'].includes(task.status)) return false;
+    if (state.taskFilter === 'failed' && task.status !== '部分失败') return false;
+    return true;
+  });
+}
+function taskRows() {
+  const list = filteredTasks();
+  if (!list.length) return `<tr><td colspan="5"><div class="empty-state">${icon('list')}<strong>没有匹配的任务</strong><span>换个关键词或状态再试试。</span></div></td></tr>`;
+  return list.map(task => `<tr data-action="open-task" data-task="${task.id}">
+    <td><div class="task-title"><strong>${esc(task.title)}</strong><span>${task.id}</span></div></td>
+    <td><div class="task-platform">${esc(task.platform)}<span>${task.accounts} 个账号 · ${esc(task.note)}</span></div></td>
+    <td><span class="status-pill ${taskStatusClass(task.status)}"><i></i>${esc(task.status)}</span></td>
+    <td class="task-time">${esc(task.time)}</td>
+    <td><div class="task-actions"><button class="btn btn-sm" type="button" data-action="open-task" data-task="${task.id}">打开</button></div></td>
+  </tr>`).join('');
+}
+function renderTasksView() {
+  return `<div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <div class="page-eyebrow">PUBLISH RECORDS</div>
+        <h1 class="page-title" style="font-size:30px">任务记录</h1>
+        <p class="page-sub">每次发布一条记录。点击任务回到检查与发布，继续处理或查看真实页面。</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn btn-sm" type="button" data-action="new-task">${icon('plus')}新建发布</button>
+      </div>
+    </div>
+  </div>
+  <div class="table-card">
+    <div class="table-toolbar">
+      <input class="input" data-field="task-query" value="${esc(state.taskQuery)}" placeholder="搜索标题、平台或任务 ID" aria-label="搜索任务">
+      <select class="select" data-field="task-filter" aria-label="按状态筛选">
+        <option value="all" ${state.taskFilter === 'all' ? 'selected' : ''}>全部状态</option>
+        <option value="active" ${state.taskFilter === 'active' ? 'selected' : ''}>未完成</option>
+        <option value="done" ${state.taskFilter === 'done' ? 'selected' : ''}>已完成</option>
+        <option value="failed" ${state.taskFilter === 'failed' ? 'selected' : ''}>有失败</option>
+      </select>
+      <span class="count">共 ${filteredTasks().length} 条 · 本机保存</span>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>任务</th><th>平台 / 账号</th><th>状态</th><th>更新时间</th><th></th></tr></thead>
+        <tbody id="taskBody">${taskRows()}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   Settings view
+   ============================================================ */
+function renderSettingsView() {
+  return `<div class="page-head">
+    <div class="page-head-row">
+      <div>
+        <div class="page-eyebrow">ENVIRONMENT & SETTINGS</div>
+        <h1 class="page-title" style="font-size:30px">设置与环境检查</h1>
+        <p class="page-sub">发布只使用本机浏览器和本地文件。视频引用源文件，不复制、不转码。</p>
+      </div>
+      <div class="page-head-actions">
+        <button class="btn btn-sm" type="button" data-action="refresh-env">${icon('refresh')}重新检查</button>
+      </div>
+    </div>
+  </div>
+  <div class="settings-grid">
+    <div class="settings-card">
+      <div class="settings-card-head"><h2>发布环境</h2><p>这些设置只保存在这台电脑。</p></div>
+      <div class="settings-card-body">
+        <div class="setting-row">
+          <div class="setting-copy"><strong>本地工作空间</strong><span>任务、封面副本与运行日志的保存位置。</span></div>
+          <div class="path-box" style="max-width:270px">${icon('folder')}<span>${esc(state.settings.workspace)}</span></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy"><strong>发布浏览器</strong><span>使用本机 Chrome / Edge，登录态保存在持久化 profile。</span></div>
+          <div class="path-box" style="max-width:270px">${icon('monitor')}<span>${esc(state.settings.browser)}</span><button class="link-btn" type="button" data-action="pick-browser">更改</button></div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy"><strong>视频引用方式</strong><span>引用本地源文件，不复制、不转码；移动源文件后需重新选择。</span></div>
+          <div class="switch-row"><label class="switch"><input type="checkbox" data-field="setting-media" ${state.settings.mediaStrategy === 'reference' ? 'checked' : ''}><span></span></label>引用源文件</div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy"><strong>默认发布方式</strong><span>填写后暂停，留给你检查真实页面；也可以改为自动点击发布。</span></div>
+          <select class="select" style="max-width:150px" data-field="setting-mode">
+            <option value="fill" ${state.settings.defaultMode === 'fill' ? 'selected' : ''}>填写后暂停</option>
+            <option value="auto" ${state.settings.defaultMode === 'auto' ? 'selected' : ''}>自动点击发布</option>
+          </select>
+        </div>
+        <div class="setting-row">
+          <div class="setting-copy"><strong>简介提取</strong><span>使用 DeepSeek API 从文稿提取简介；密钥只存在主进程设置里。</span></div>
+          <input class="input" type="password" data-field="setting-deepseek" value="${esc(state.settings.deepseekKey)}" placeholder="sk-...（可选）" aria-label="DeepSeek API Key">
+        </div>
+        <div class="settings-foot">
+          <span class="save-hint">最近环境检查：${state.envCheckedAt}</span>
+          <button class="btn btn-sm" type="button" data-action="save-settings">保存设置</button>
+        </div>
+      </div>
+    </div>
+    <div class="settings-card">
+      <div class="settings-card-head"><h2>环境检查</h2><p>发布前会自动复查，失败时给出可操作的提示。</p></div>
+      <div class="settings-card-body">
+        <div class="env-list">
+          <div class="env-row"><i class="env-dot"></i><div class="env-copy"><strong>Chrome / Edge</strong><span>Google Chrome 131 · 可启动</span></div><span class="env-tag">OK</span></div>
+          <div class="env-row"><i class="env-dot"></i><div class="env-copy"><strong>登录 profile</strong><span>browser-data/accounts · 可读写</span></div><span class="env-tag">OK</span></div>
+          <div class="env-row"><i class="env-dot"></i><div class="env-copy"><strong>源视频文件</strong><span>${esc(state.video.name)} · ${state.video.size}</span></div><span class="env-tag">OK</span></div>
+          <div class="env-row"><i class="env-dot"></i><div class="env-copy"><strong>磁盘可用空间</strong><span>86.4 GB · 足够保存封面与日志</span></div><span class="env-tag">OK</span></div>
+          <div class="env-row"><i class="env-dot warn"></i><div class="env-copy"><strong>B站 16:9 封面</strong><span>${state.covers['16:9'] ? '已准备' : '未准备，发布时会使用视频首帧'}</span></div><span class="env-tag" style="color:var(--amber)">ADVISORY</span></div>
+        </div>
+        <div class="inline-note">${icon('info')}<span>环境检查不会登录账号，也不会发布内容。遇到安全验证时，请在浏览器中手动完成。</span></div>
+      </div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   Events
+   ============================================================ */
+document.addEventListener('click', async event => {
+  const sideItem = event.target.closest('.side-item[data-view]');
+  if (sideItem) {
+    state.view = sideItem.dataset.view;
+    render({ top: true });
+    return;
+  }
+
+  const overlay = event.target.closest('.overlay');
+  if (overlay && event.target === overlay) {
+    closeModal();
+    return;
+  }
+
+  const trigger = event.target.closest('[data-action]');
+  if (!trigger || trigger.disabled) return;
+  const action = trigger.dataset.action;
+  const platform = trigger.dataset.platform;
+
+  if (action === 'help') { openModal(helpModal()); return; }
+  if (action === 'close-modal') { closeModal(); return; }
+  if (action === 'go-step') {
+    const step = Number(trigger.dataset.step);
+    if (Number.isFinite(step)) {
+      state.step = Math.min(4, Math.max(1, step));
+      closeModal();
+      render({ top: true });
+    }
+    return;
+  }
+  if (action === 'toggle-platform') {
+    const list = accountsOf(platform);
+    if (!list.length) { openLoginModal(platform); return; }
+    const all = list.every(account => state.selected.has(account.id));
+    list.forEach(account => all ? state.selected.delete(account.id) : state.selected.add(account.id));
+    state.accountCheck = {};
+    state.checkedThisSession = false;
+    resetFill();
+    render();
+    toast(all ? `已取消${PLATFORMS[platform].name}` : `已选择${PLATFORMS[platform].name} ${list.length} 个账号`);
+    return;
+  }
+  if (action === 'select-all') {
+    const all = state.accounts.length > 0 && state.accounts.every(account => state.selected.has(account.id));
+    state.selected = all ? new Set() : new Set(state.accounts.map(account => account.id));
+    state.accountCheck = {};
+    state.checkedThisSession = false;
+    resetFill();
+    render();
+    toast(all ? '已清空账号选择' : `已选择全部 ${state.accounts.length} 个账号`);
+    return;
+  }
+  if (action === 'add-account') { openLoginModal(platform); return; }
+  if (action === 'login-account') {
+    const account = state.accounts.find(item => item.id === trigger.dataset.account);
+    if (account) openLoginModal(account.platform, account.id);
+    return;
+  }
+  if (action === 'qr-success') { loginSuccess(); return; }
+  if (action === 'start-check') { await runLoginCheck(); return; }
+  if (action === 'save-draft') { toast('草稿已保存 · 视频仍引用本地源文件'); return; }
+  if (action === 'pick-video') { $('#videoInput').click(); return; }
+  if (action === 'play-video') { openVideoModal(); return; }
+  if (action === 'pick-script') { $('#scriptInput').click(); return; }
+  if (action === 'extract-summary') { await extractSummary(); return; }
+  if (action === 'remove-tag') {
+    state.tags = state.tags.filter(tag => tag !== trigger.dataset.tag);
+    if (state.fillPhase !== 'idle' || state.lastPublish) resetFill();
+    render();
+    return;
+  }
+  if (action === 'pick-cover') {
+    state.pendingCoverRatio = trigger.dataset.ratio;
+    const input = $(`#coverInput${trigger.dataset.ratio.replace(':', '')}`);
+    if (input) input.click();
+    return;
+  }
+  if (action === 'remove-cover') {
+    state.covers[trigger.dataset.ratio] = null;
+    render();
+    toast('已移除封面，发布时会改用视频首帧');
+    return;
+  }
+  if (action === 'preview-cover') {
+    if (event.target.closest('[data-action="remove-cover"]')) return;
+    openCoverModal(trigger.dataset.ratio);
+    return;
+  }
+  if (action === 'toggle-pset') {
+    state.expandedPlatform = state.expandedPlatform === platform ? null : platform;
+    render();
+    return;
+  }
+  if (action === 'restore-title') {
+    overrideFor(platform).title = '';
+    render();
+    toast(`已恢复${PLATFORMS[platform].name}公共标题`);
+    return;
+  }
+  if (action === 'fill-pages') { await fillPages(); return; }
+  if (action === 'open-real-page') { openRealPage(trigger.dataset.account); return; }
+  if (action === 'mark-manual') { markManual(trigger.dataset.account); return; }
+  if (action === 'confirm-publish') { openConfirmModal(); return; }
+  if (action === 'set-publish-mode') {
+    state.publishMode = trigger.dataset.mode;
+    openModal(confirmModal());
+    return;
+  }
+  if (action === 'submit-publish') { await submitPublish(); return; }
+  if (action === 'open-works') { toast('原型中会打开平台作品管理页'); return; }
+  if (action === 'copy-task') {
+    const text = `任务 ${state.taskId}`;
+    try { await navigator.clipboard.writeText(text); toast('任务 ID 已复制'); }
+    catch { toast('复制失败，请手动复制', 'warn'); }
+    return;
+  }
+  if (action === 'open-task') {
+    const task = state.tasks.find(item => item.id === trigger.dataset.task);
+    if (!task) return;
+    if (task.id === state.taskId) {
+      state.view = 'workspace';
+      state.step = 4;
+      render({ top: true });
+    } else {
+      toast(`演示任务 ${task.id}：切回工作空间可查看细节`);
+    }
+    return;
+  }
+  if (action === 'new-task') {
+    state.view = 'workspace';
+    state.step = 1;
+    render({ top: true });
+    return;
+  }
+  if (action === 'refresh-check') { toast('账号状态已刷新'); return; }
+  if (action === 'save-settings') { toast('设置已保存'); return; }
+  if (action === 'refresh-env') {
+    state.envCheckedAt = todayLabel();
+    render();
+    toast('环境检查完成 · 5 项结果已更新');
+    return;
+  }
+  if (action === 'pick-browser') { toast('原型中会打开浏览器路径选择器'); return; }
+});
+
+document.addEventListener('input', event => {
+  const field = event.target.dataset.field;
+  if (!field) return;
+  const value = event.target.value;
+  if (field === 'common-title') {
+    state.title = value;
+    updateCommonCounter();
+    syncInheritedTitles();
+    return;
+  }
+  if (field === 'common-description') {
+    state.description = value;
+    const counter = $('[data-counter="description"]');
+    if (counter) counter.textContent = String(charLength(value));
+    return;
+  }
+  if (field === 'tag-input') {
+    state.tagInput = value;
+    return;
+  }
+  if (field === 'override-title') {
+    const platform = event.target.dataset.platform;
+    let next = value;
+    if (platform === 'shipin') next = sanitizeTitle(platform, value);
+    if (next !== value) event.target.value = next;
+    overrideFor(platform).title = next;
+    const counter = $(`[data-override-counter="${platform}"]`);
+    if (counter) counter.textContent = `${charLength(next)} / ${PLATFORMS[platform].limit}`;
+    const pset = event.target.closest('.pset');
+    if (pset) {
+      const chips = pset.querySelector('.pset-chips');
+      if (chips) chips.innerHTML = next.trim()
+        ? '<span class="pill-warn">标题已覆盖</span>'
+        : '<span class="pill-soft">继承公共内容</span>';
+      const note = pset.querySelector('.pset-grid .mini-note');
+      if (note) note.innerHTML = next.trim()
+        ? `已覆盖公共标题 <button class="link-btn" type="button" data-action="restore-title" data-platform="${platform}">恢复</button>`
+        : '继承公共标题，修改后仅对当前平台生效';
+    }
+    return;
+  }
+  if (field === 'override-description') {
+    const platform = event.target.dataset.platform;
+    overrideFor(platform).description = value;
+    const counter = $(`[data-override-desc-counter="${platform}"]`);
+    if (counter) counter.textContent = `${charLength(value)} / 500`;
+    return;
+  }
+  if (field === 'pset-option') {
+    const platform = event.target.dataset.platform;
+    overrideFor(platform).options[event.target.dataset.option] = value;
+    return;
+  }
+  if (field === 'task-query') {
+    state.taskQuery = value;
+    const body = $('#taskBody');
+    if (body && state.view === 'tasks') body.innerHTML = taskRows();
+    const count = $('.table-toolbar .count');
+    if (count) count.textContent = `共 ${filteredTasks().length} 条 · 本机保存`;
+    return;
+  }
+  if (field === 'publish-at') {
+    state.publishAt = value;
+    return;
+  }
+  if (field === 'setting-deepseek') {
+    state.settings.deepseekKey = value;
+    return;
+  }
+});
+
+document.addEventListener('change', event => {
+  const field = event.target.dataset.field;
+  if (!field) return;
+  const value = event.target.value;
+  if (field === 'task-filter') {
+    state.taskFilter = value;
+    const body = $('#taskBody');
+    if (body && state.view === 'tasks') body.innerHTML = taskRows();
+    const count = $('.table-toolbar .count');
+    if (count) count.textContent = `共 ${filteredTasks().length} 条 · 本机保存`;
+    return;
+  }
+  if (field === 'pset-option') {
+    overrideFor(event.target.dataset.platform).options[event.target.dataset.option] = value;
+    return;
+  }
+  if (field === 'pset-toggle') {
+    overrideFor(event.target.dataset.platform).options[event.target.dataset.option] = event.target.checked;
+    return;
+  }
+  if (field === 'confirm-account') {
+    const id = event.target.dataset.account;
+    if (event.target.checked) state.confirmSelected.add(id);
+    else state.confirmSelected.delete(id);
+    openModal(confirmModal());
+    return;
+  }
+  if (field === 'confirm-ack') {
+    state.confirmAck = event.target.checked;
+    updateConfirmFooter();
+    return;
+  }
+  if (field === 'setting-mode') {
+    state.settings.defaultMode = value;
+    return;
+  }
+  if (field === 'setting-media') {
+    state.settings.mediaStrategy = event.target.checked ? 'reference' : 'copy';
+    toast(event.target.checked ? '视频将引用源文件，不复制' : '原型中仍使用源文件引用');
+    return;
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') { closeModal(); return; }
+  if (event.target.id === 'tagInput' && event.key === 'Enter') {
+    event.preventDefault();
+    addTags(state.tagInput);
+    return;
+  }
+  if (event.target.id === 'tagInput' && /[,，、]/.test(event.key)) {
+    event.preventDefault();
+    addTags(`${state.tagInput}${event.key}`);
+    return;
+  }
+  if ((event.target.closest('[data-action="preview-cover"]')) && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+    event.target.closest('[data-action="preview-cover"]').click();
+  }
+});
+
+/* ---------- file inputs ---------- */
+$('#videoInput').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const url = URL.createObjectURL(file);
+  state.video = {
+    name: file.name,
+    path: `本地文件 · ${file.name}`,
+    size: formatBytes(file.size),
+    duration: '读取中…',
+    url,
+    local: true,
+  };
+  if (!state.title.trim() || state.title === '自动化短视频多平台发布') {
+    state.title = file.name.replace(/\.[^.]+$/, '').slice(0, 40);
+  }
+  resetFill();
+  render();
+  const video = document.createElement('video');
+  video.preload = 'metadata';
+  video.src = url;
+  video.onloadedmetadata = () => {
+    state.video.duration = formatDuration(video.duration);
+    render();
+  };
+  video.onerror = () => {
+    state.video.duration = '未知时长';
+    render();
+  };
+  toast('已选择本地视频 · 引用源文件，不复制');
+  event.target.value = '';
+});
+
+$('#scriptInput').addEventListener('change', event => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  state.script.name = file.name;
+  state.script.size = formatBytes(file.size);
+  const reader = new FileReader();
+  reader.onload = () => {
+    const text = String(reader.result || '');
+    state.script.text = text;
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+    const heading = lines.find(line => /^#{1,3}\s+/.test(line));
+    const paragraph = lines.find(line => line && !/^#{1,3}\s+/.test(line) && !/^[-*>`]/.test(line));
+    if (heading) state.title = heading.replace(/^#{1,3}\s+/, '').slice(0, 80);
+    if (paragraph) state.description = paragraph.slice(0, 500);
+    if (state.fillPhase !== 'idle' || state.lastPublish) resetFill();
+    render();
+    toast('已读取文稿 · 标题和简介已自动填充');
+  };
+  reader.onerror = () => toast('读取文稿失败，请换一个文件', 'warn');
+  reader.readAsText(file);
+  event.target.value = '';
+});
+
+function bindCoverInput(ratio) {
+  const input = $(`#coverInput${ratio.replace(':', '')}`);
+  if (!input) return;
+  input.addEventListener('change', event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    image.onload = () => {
+      state.covers[ratio] = {
+        name: file.name,
+        width: image.naturalWidth,
+        height: image.naturalHeight,
+        url,
+      };
+      resetFill();
+      render();
+      toast(`已选择${RATIO_COVER_LABEL[ratio]} · 保持原图，不裁剪`);
+    };
+    image.onerror = () => {
+      state.covers[ratio] = { name: file.name, width: 0, height: 0, url };
+      resetFill();
+      render();
+    };
+    image.src = url;
+    event.target.value = '';
+  });
+}
+['4:3', '3:4', '16:9'].forEach(bindCoverInput);
+
+/* ============================================================
+   Interactions
+   ============================================================ */
+function updateCommonCounter() {
+  const strict = strictestTitlePlatform();
+  const label = $('[data-common-title-hint]');
+  if (label) {
+    const length = charLength(state.title);
+    const over = length > strict.limit;
+    label.textContent = `${length} 字 · ${strict.name}上限 ${strict.limit} 字，${over ? '发布时自动截断' : '发布时自动适配'}`;
+    label.classList.toggle('warn', over);
+  }
+  const counter = $('[data-counter="description"]');
+  if (counter) counter.textContent = String(charLength(state.description));
+}
+
+function syncInheritedTitles() {
+  $$('[data-field="override-title"]').forEach(input => {
+    const platform = input.dataset.platform;
+    if (!overrideFor(platform).title.trim()) {
+      input.value = state.title;
+      const counter = $(`[data-override-counter="${platform}"]`);
+      if (counter) counter.textContent = `${charLength(state.title)} / ${PLATFORMS[platform].limit}`;
+    }
+  });
+}
+
+function addTags(raw) {
+  const pieces = String(raw || '').split(/[,，、\s]+/).map(tag => tag.replace(/^#+/, '').trim()).filter(Boolean);
+  if (!pieces.length) return;
+  let overflow = false;
+  for (const piece of pieces) {
+    if (state.tags.length >= 6) { overflow = true; break; }
+    if (!state.tags.includes(piece)) state.tags.push(piece);
+  }
+  state.tagInput = '';
+  if (state.fillPhase !== 'idle' || state.lastPublish) resetFill();
+  render();
+  const input = $('#tagInput');
+  if (input) input.focus();
+  if (overflow) toast('公共话题最多 6 个；B站最多 10 个，但在公共区先保留 6 个', 'warn');
+}
+
+async function extractSummary() {
+  if (state.extracting) return;
+  state.extracting = true;
+  render();
+  await delay(850);
+  const source = (state.script.text || state.description).replace(/\s+/g, ' ').trim();
+  state.description = source.length > 138 ? `${source.slice(0, 138)}…` : source;
+  state.extracting = false;
+  if (state.fillPhase !== 'idle' || state.lastPublish) resetFill();
+  render();
+  toast('已从文稿提取简介 · DeepSeek API（模拟）');
+}
+
+async function runLoginCheck() {
+  const list = selectedAccounts();
+  if (!list.length || state.loginChecking) return;
+  state.loginChecking = true;
+  state.checkedThisSession = true;
+  list.forEach(account => { state.accountCheck[account.id] = 'checking'; });
+  render();
+  for (const account of list) {
+    await delay(650);
+    if (account.status === 'active') {
+      state.accountCheck[account.id] = 'ok';
+      account.checkedAt = todayLabel();
+    } else {
+      state.accountCheck[account.id] = 'fail';
+    }
+    render();
+  }
+  state.loginChecking = false;
+  state.lastCheckAt = todayLabel();
+  render();
+  const failed = list.filter(account => state.accountCheck[account.id] !== 'ok');
+  if (failed.length) {
+    toast(`${failed.length} 个账号需要重新登录`, 'warn');
+  } else {
+    toast(`登录检查完成 · ${list.length} 个账号全部正常`);
+  }
+}
+
+function openLoginModal(platform, accountId = null) {
+  state.loginTarget = { platform, accountId };
+  openModal(loginModal(platform, accountId));
+}
+
+function loginModal(platform, accountId) {
+  const def = PLATFORMS[platform];
+  const existing = accountId ? state.accounts.find(account => account.id === accountId) : null;
+  const list = accountsOf(platform);
+  const defaultName = list.length >= 2 ? `何耀澎说AI${list.length + 1}.0` : list.length === 1 ? '何耀澎说AI2.0' : '何耀澎说AI';
+  return `<div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="modal-accent"></div>
+      <div class="modal-head modal-head-wrap">
+        <div class="modal-eyebrow">LOCAL SIGN-IN</div>
+        <h2 class="modal-title" id="loginTitle">${existing ? '重新登录' : '扫码登录'} ${def.name}</h2>
+        <p class="modal-sub">登录态保存在本机浏览器 profile。原型不会打开真实浏览器，点击下方按钮模拟扫码成功。</p>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+      </div>
+      <div class="modal-body qr-wrap">
+        ${qrMarkup(def.short)}
+        <div class="qr-hint">
+          <strong>${existing ? '请用手机扫码重新授权' : '请用手机扫码登录'}</strong>
+          <span>${def.name} · 登录态仅保存在这台电脑</span>
+        </div>
+        ${existing ? '' : `<label class="new-account-field"><span>账号备注（原型模拟）</span><input class="input" id="newAccountName" value="${esc(defaultName)}" aria-label="新账号名称"></label>`}
+      </div>
+      <div class="modal-foot">
+        <button class="btn" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" data-action="qr-success">${icon('check')}模拟扫码成功</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function qrMarkup(short) {
+  let seed = 137;
+  const random = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const cells = [];
+  for (let y = 0; y < 21; y += 1) {
+    for (let x = 0; x < 21; x += 1) {
+      const inTopLeft = x < 7 && y < 7;
+      const inTopRight = x >= 14 && y < 7;
+      const inBottomLeft = x < 7 && y >= 14;
+      let dark;
+      if (inTopLeft || inTopRight || inBottomLeft) {
+        const lx = x >= 14 ? x - 14 : x;
+        const ly = y >= 14 ? y - 14 : y;
+        dark = lx === 0 || lx === 6 || ly === 0 || ly === 6 || (lx >= 2 && lx <= 4 && ly >= 2 && ly <= 4);
+      } else {
+        dark = random() > 0.52;
+      }
+      cells.push(`<i class="${dark ? 'on' : ''}"></i>`);
+    }
+  }
+  return `<div class="qr" aria-label="模拟登录二维码">${cells.join('')}<span class="qr-logo">${short}</span><span class="qr-scan"></span></div>`;
+}
+
+function loginSuccess() {
+  const target = state.loginTarget;
+  if (!target) return;
+  const { platform, accountId } = target;
+  const checkedAt = todayLabel();
+  if (accountId) {
+    const account = state.accounts.find(item => item.id === accountId);
+    if (account) {
+      account.status = 'active';
+      account.checkedAt = checkedAt;
+      state.accountCheck[account.id] = 'ok';
+    }
+  } else {
+    const list = accountsOf(platform);
+    const nameInput = $('#newAccountName');
+    const name = (nameInput?.value || '').trim() || `何耀澎说AI${list.length + 1}.0`;
+    const account = {
+      id: `${platform}-${Date.now()}`,
+      platform,
+      name,
+      role: list.length ? '子账号' : '主账号',
+      status: 'active',
+      checkedAt,
+    };
+    state.accounts.push(account);
+    if (state.view === 'workspace') {
+      state.selected.add(account.id);
+      if (state.fillPhase !== 'idle' || state.lastPublish) resetFill();
+    }
+    state.accountCheck[account.id] = 'ok';
+  }
+  closeModal();
+  render();
+  toast(`${PLATFORMS[platform].name}登录成功 · 已保存到本机 profile`);
+}
+
+function openVideoModal() {
+  openModal(`<div class="overlay">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="videoTitle">
+      <div class="modal-accent"></div>
+      <div class="modal-head modal-head-wrap">
+        <div class="modal-eyebrow">LOCAL VIDEO</div>
+        <h2 class="modal-title" id="videoTitle">${esc(state.video.name)}</h2>
+        <p class="modal-sub">${state.video.duration} · ${state.video.size} · 引用本地源文件，不复制、不转码</p>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+      </div>
+      <div class="modal-body"><video class="video-preview" controls src="${esc(state.video.url)}"></video></div>
+      <div class="modal-foot"><span class="left-note">${esc(state.video.path)}</span><button class="btn" type="button" data-action="close-modal">关闭</button></div>
+    </div>
+  </div>`);
+}
+
+function openCoverModal(ratio) {
+  const asset = state.covers[ratio];
+  if (!asset) return;
+  const shape = ratio === '3:4' ? 'vertical' : ratio === '16:9' ? 'wide' : '';
+  openModal(`<div class="overlay" style="background:rgba(10,10,10,.72)">
+    <button class="modal-overlay-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+    <div class="cover-lightbox">
+      ${asset.url
+        ? `<img src="${esc(asset.url)}" alt="${RATIO_COVER_LABEL[ratio]}">`
+        : `<div class="cover-art-large ${shape}">${renderCoverArt(ratio)}</div>`}
+    </div>
+  </div>`);
+}
+
+function openRealPage(accountId) {
+  const account = state.accounts.find(item => item.id === accountId);
+  if (!account) return;
+  const def = PLATFORMS[account.platform];
+  const title = effectiveTitle(account.platform);
+  const description = effectiveDescription(account.platform);
+  const tags = effectiveTags(account.platform);
+  const cover = state.covers[def.coverRatios[0]];
+  const status = publishStatus(account.id);
+  openModal(`<div class="overlay">
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="pageTitle">
+      <div class="modal-head modal-head-wrap">
+        <div class="modal-eyebrow">LIVE PAGE · 模拟</div>
+        <h2 class="modal-title" id="pageTitle">查看真实页面</h2>
+        <p class="modal-sub">原型中展示的是模拟页面；正式版本会打开本机 Chrome / Edge 的 ${def.name}发表页，并保留窗口供你复核。</p>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+      </div>
+      <div class="modal-body">
+        <div class="browser-frame">
+          <div class="browser-bar">
+            <span class="traffic"></span><span class="traffic y"></span><span class="traffic g"></span>
+            <span class="browser-url">${esc(def.publishUrl)}</span>
+            <span class="browser-live">本机 Chrome</span>
+          </div>
+          <div class="sim-page">
+            <div class="sim-page-head"><span class="platform-logo p-${account.platform}">${def.short}</span><strong>${def.name} · 发表视频</strong></div>
+            <div class="sim-banner">${icon('info')} 这是原型模拟页面。真实发布时，安全验证需要你在浏览器中手动完成。</div>
+            <div class="sim-card">
+              <div class="sim-card-title">发表视频</div>
+              <div class="sim-video-row">
+                <div class="sim-thumb"><div class="cover-photo"></div><span class="sim-play">${icon('play')}</span></div>
+                <div class="sim-video-meta"><strong>${esc(state.video.name)}</strong><span>${state.video.duration} · ${state.video.size} · 已上传</span></div>
+              </div>
+              <div class="sim-field"><label>标题</label><div class="sim-input">${esc(title)}</div></div>
+              <div class="sim-field"><label>简介</label><div class="sim-input multi">${esc(description)}</div></div>
+              <div class="sim-field"><label>话题</label><div class="sim-tags">${tags.map(tag => `<span class="sim-tag">#${esc(tag)}</span>`).join('')}</div></div>
+              <div class="sim-field"><label>封面</label>
+                <div class="sim-cover-row">
+                  <div class="sim-cover"><div class="cover-photo"></div><span>${cover ? RATIO_LABEL[def.coverRatios[0]] : '首帧'}</span></div>
+                  <div class="sim-video-meta"><strong>${cover ? esc(cover.name) : '将使用视频首帧'}</strong><span>${cover ? `${cover.width} × ${cover.height} · 保持原图` : '建议补充封面'}</span></div>
+                </div>
+              </div>
+              <div class="sim-actions">
+                <button class="btn" type="button">保存草稿</button>
+                <button class="btn btn-primary" type="button">发表</button>
+                <span style="margin-left:auto;font-size:10px;color:#aaa">页面适配版本 2026.09.18.1</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <span class="left-note">账号：${esc(account.name)} · ${account.role}</span>
+        <button class="btn" type="button" data-action="close-modal">关闭</button>
+        ${status === 'filled' ? `<button class="btn btn-primary" type="button" data-action="mark-manual" data-account="${account.id}">已在网页手动发表</button>` : ''}
+      </div>
+    </div>
+  </div>`);
+}
+
+async function fillPages() {
+  if (!selectedAccounts().length) { toast('请先选择发布账号', 'warn'); return; }
+  if (!loginFresh()) {
+    toast('请先完成本次登录检查', 'warn');
+    state.step = 2;
+    render({ top: true });
+    return;
+  }
+  if (!state.video) { toast('请先选择一个本地视频', 'warn'); return; }
+  if (!state.title.trim()) { toast('请填写发布标题', 'warn'); return; }
+  if (state.fillPhase === 'filling') return;
+
+  state.step = 4;
+  state.fillPhase = 'filling';
+  const list = selectedAccounts();
+  list.forEach(account => {
+    state.publish[account.id] = { status: 'filling', progress: 0 };
+  });
+  render();
+
+  for (const account of list) {
+    state.publish[account.id] = { status: 'filling', progress: 8 };
+    updatePublishRow(account.id);
+    for (const progress of [28, 56, 82, 100]) {
+      await delay(230);
+      state.publish[account.id].progress = progress;
+      updatePublishRow(account.id);
+    }
+    state.publish[account.id] = { status: 'filled', progress: 100, at: nowLabel() };
+    render();
+  }
+  state.fillPhase = 'filled';
+  render();
+  toast(`已在真实页面填写 ${list.length} 个账号 · 请复核后确认发布`);
+}
+
+function updatePublishRow(accountId) {
+  const row = document.querySelector(`.review-account[data-account="${accountId}"]`);
+  if (!row) { render(); return; }
+  const data = state.publish[accountId];
+  const bar = row.querySelector('.row-progress span');
+  if (bar) bar.style.width = `${data.progress}%`;
+  const stage = row.querySelector('.review-stage');
+  if (stage) {
+    stage.textContent = data.status === 'publishing'
+      ? `正在提交发布 · ${data.progress}%`
+      : `正在填写真实页面 · ${data.progress}%`;
+    stage.className = 'review-stage warn';
+  }
+  const progress = row.querySelector('.row-progress');
+  if (!progress) {
+    const info = row.querySelector('.review-info');
+    if (info) info.insertAdjacentHTML('beforeend', `<div class="row-progress"><span style="width:${data.progress}%"></span></div>`);
+  }
+}
+
+function markManual(accountId) {
+  const account = state.accounts.find(item => item.id === accountId);
+  if (!account) return;
+  state.publish[accountId] = { status: 'manual', progress: 100, at: nowLabel() };
+  closeModal();
+  render();
+  const all = selectedAccounts().every(item => ['published', 'scheduled', 'manual'].includes(publishStatus(item.id)));
+  toast(all ? '本次发布已全部完成' : `${account.name} 已标记为手动发表`);
+}
+
+function openConfirmModal() {
+  if (!loginFresh()) {
+    toast('发布前需要先完成本次登录检查', 'warn');
+    state.step = 2;
+    render({ top: true });
+    return;
+  }
+  if (!selectedAccounts().length) { toast('请至少选择一个发布账号', 'warn'); return; }
+  const pending = selectedAccounts().filter(account => !['published', 'scheduled', 'manual'].includes(publishStatus(account.id)));
+  state.confirmSelected = new Set((pending.length ? pending : selectedAccounts()).map(account => account.id));
+  state.confirmAck = false;
+  state.publishMode = 'now';
+  state.publishAt = defaultPublishAt();
+  openModal(confirmModal());
+}
+
+function defaultPublishAt() {
+  const date = new Date(Date.now() + 30 * 60 * 1000);
+  const pad = value => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function confirmModal() {
+  const list = selectedAccounts();
+  const chosen = list.filter(account => state.confirmSelected.has(account.id));
+  const hasSub = chosen.some(account => account.platform === 'shipin' && account.role === '子账号');
+  const anyPublished = chosen.some(account => ['published', 'scheduled', 'manual'].includes(publishStatus(account.id)));
+  return `<div class="overlay">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="modal-accent"></div>
+      <div class="modal-head modal-head-wrap">
+        <div class="modal-eyebrow">FINAL CONFIRMATION</div>
+        <h2 class="modal-title" id="confirmTitle">统一确认发布</h2>
+        <p class="modal-sub">勾选本次发布账号。主账号此前已发布时，请取消勾选主账号，仅保留要补发的子账号。</p>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-accounts">
+          ${list.map(account => {
+            const checked = state.confirmSelected.has(account.id);
+            const previous = ['published', 'scheduled', 'manual'].includes(publishStatus(account.id));
+            return `<label class="confirm-account">
+              <span class="check-box ${checked ? 'checked' : ''}">${checked ? icon('check') : ''}<input type="checkbox" data-field="confirm-account" data-account="${account.id}" ${checked ? 'checked' : ''} hidden></span>
+              <span class="platform-logo sm p-${account.platform}">${PLATFORMS[account.platform].short}</span>
+              <span class="ca-info"><strong>${esc(account.name)} <em>（${account.role}）</em></strong><small>${PLATFORMS[account.platform].name} · ${account.checkedAt ? `上次检查 ${account.checkedAt}` : '未检查'}</small></span>
+              ${previous ? '<span class="pill-warn">此前已提交</span>' : ''}
+            </label>`;
+          }).join('')}
+        </div>
+        ${anyPublished ? `<div class="inline-note warn">${icon('alert')}<span>所选账号中有已经提交过的账号。重复发布可能产生重复作品，请确认。</span></div>` : ''}
+        <div class="segmented" role="group" aria-label="发布方式">
+          <button type="button" class="${state.publishMode === 'now' ? 'active' : ''}" data-action="set-publish-mode" data-mode="now">${icon('play')}立即发布</button>
+          <button type="button" class="${state.publishMode === 'schedule' ? 'active' : ''}" data-action="set-publish-mode" data-mode="schedule">${icon('calendar')}定时发布</button>
+        </div>
+        ${state.publishMode === 'schedule' ? `<div class="schedule-field">
+          <label>发布时间
+            <input type="datetime-local" data-field="publish-at" value="${esc(state.publishAt)}">
+          </label>
+          <p>视频号子账号会在所选时间基础上 + 60 分钟，使用平台原生预约。</p>
+        </div>` : ''}
+        <div class="confirm-table">
+          <div class="ct-row"><span>第一轮</span><span>${state.publishMode === 'now' ? '点击执行时立即提交' : '按所选时间提交'}</span></div>
+          ${hasSub ? '<div class="ct-row"><span>视频号子账号</span><span>第一轮基准时间 + 60 分钟，平台原生预约。确认发布后自动设置并核对，填写阶段尚未设置</span></div>' : ''}
+          <div class="ct-row"><span>本次账号</span><span>${chosen.length} / ${list.length} 个</span></div>
+        </div>
+        <label class="ack-row">
+          <span class="check-box ${state.confirmAck ? 'checked' : ''}">${state.confirmAck ? icon('check') : ''}<input type="checkbox" data-field="confirm-ack" ${state.confirmAck ? 'checked' : ''} hidden></span>
+          <span>我已检查所选账号的真实页面内容，确认发布。</span>
+        </label>
+        <div class="inline-note">${icon('info')}<span>发布时会打开本机 Chrome / Edge；安全验证需在浏览器中手动完成。应用不会绕过验证。</span></div>
+      </div>
+      <div class="modal-foot">
+        <span class="left-note">${state.publishMode === 'schedule' ? '按平台原生预约' : '立即串行提交'}</span>
+        <button class="btn" type="button" data-action="close-modal">取消</button>
+        <button class="btn btn-primary" type="button" data-action="submit-publish" id="confirmSubmit" ${(!state.confirmAck || chosen.length === 0) ? 'disabled' : ''}>${state.publishMode === 'now' ? '确认发布' : '确认预约'} ${icon('arrow-right')}</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function updateConfirmFooter() {
+  const chosen = selectedAccounts().filter(account => state.confirmSelected.has(account.id));
+  const submit = $('#confirmSubmit');
+  if (submit) submit.disabled = !state.confirmAck || chosen.length === 0;
+  const ack = $('[data-field="confirm-ack"]');
+  const box = ack?.closest('.ack-row')?.querySelector('.check-box');
+  if (box) {
+    box.classList.toggle('checked', state.confirmAck);
+    box.innerHTML = `${state.confirmAck ? icon('check') : ''}<input type="checkbox" data-field="confirm-ack" ${state.confirmAck ? 'checked' : ''} hidden>`;
+  }
+}
+
+async function submitPublish() {
+  if (!state.confirmAck) { toast('请先勾选确认项', 'warn'); return; }
+  const chosen = selectedAccounts().filter(account => state.confirmSelected.has(account.id));
+  if (!chosen.length) { toast('请至少选择一个账号', 'warn'); return; }
+  if (state.publishMode === 'schedule' && !state.publishAt) {
+    toast('请选择定时发布时间', 'warn');
+    return;
+  }
+
+  const mode = state.publishMode;
+  const base = mode === 'schedule' ? new Date(state.publishAt) : new Date();
+  const rows = [];
+  closeModal();
+  state.fillPhase = 'filled';
+  render({ top: true });
+
+  for (const account of chosen) {
+    state.publish[account.id] = { status: 'publishing', progress: 6 };
+    render();
+    for (const progress of [24, 52, 78, 100]) {
+      await delay(260);
+      state.publish[account.id].progress = progress;
+      const row = document.querySelector(`.review-account[data-account="${account.id}"]`);
+      if (row) {
+        const bar = row.querySelector('.row-progress span');
+        if (bar) bar.style.width = `${progress}%`;
+        const stage = row.querySelector('.review-stage');
+        if (stage) stage.textContent = `正在提交发布 · ${progress}%`;
+      }
+    }
+    const offset = account.platform === 'shipin' && account.role === '子账号' ? 60 : 0;
+    const time = new Date(base.getTime() + offset * 60 * 1000);
+    const scheduled = mode === 'schedule' || offset > 0;
+    const at = scheduled
+      ? `${time.getMonth() + 1}月${time.getDate()}日 ${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`
+      : todayLabel();
+    state.publish[account.id] = {
+      status: scheduled ? 'scheduled' : 'published',
+      progress: 100,
+      at,
+    };
+    rows.push({
+      accountId: account.id,
+      platform: account.platform,
+      name: account.name,
+      role: account.role,
+      at,
+      message: scheduled ? `已预约 ${at}` : '已提交到平台',
+    });
+    render();
+  }
+
+  const published = rows.filter(row => row.message === '已提交到平台').length;
+  const scheduled = rows.length - published;
+  const summaryParts = [];
+  if (published) summaryParts.push(`${published} 个账号已提交`);
+  if (scheduled) summaryParts.push(`${scheduled} 个账号已预约`);
+  state.lastPublish = {
+    mode,
+    summary: summaryParts.join('，') + '。可在平台作品页核对发布状态。',
+    rows,
+  };
+  const taskStatus = scheduled && !published ? '已预约' : '已发布';
+  const nextTask = {
+    id: state.taskId,
+    title: state.title,
+    platform: selectedPlatforms().map(platform => PLATFORMS[platform].name).join(' / '),
+    accounts: chosen.length,
+    status: taskStatus,
+    time: `今天 ${nowLabel()}`,
+    note: summaryParts.join(' · '),
+  };
+  const existingTask = state.tasks.find(task => task.id === state.taskId);
+  if (existingTask) Object.assign(existingTask, nextTask);
+  else state.tasks.unshift(nextTask);
+  state.taskBadge += 1;
+  state.fillPhase = 'filled';
+  render();
+  toast(`${summaryParts.join('，')} · 发布流程结束`);
+}
+
+function helpModal() {
+  return `<div class="overlay">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-accent"></div>
+      <div class="modal-head modal-head-wrap">
+        <div class="modal-eyebrow">PROTOTYPE GUIDE</div>
+        <h2 class="modal-title" id="helpTitle">这是 lanqiao-publish 的交互原型</h2>
+        <p class="modal-sub">只做发布管理，不做视频制作与剪辑。视频始终由你从本地选择。</p>
+        <button class="modal-close" type="button" data-action="close-modal" aria-label="关闭">${icon('x')}</button>
+      </div>
+      <div class="modal-body">
+        <div class="help-list">
+          <div class="help-item"><span class="help-no">01</span><div><strong>平台与账号</strong><p>一个平台可绑定多个账号。点平台卡片选择全部账号，或单独添加账号；已选账号会进入后续检查与发布。</p></div></div>
+          <div class="help-item"><span class="help-no">02</span><div><strong>登录检查</strong><p>逐个读取本机浏览器 profile 的登录态。点「检查登录状态」查看模拟结果，也可以模拟扫码重新登录。</p></div></div>
+          <div class="help-item"><span class="help-no">03</span><div><strong>发布内容</strong><p>选择本地视频和文稿，公共标题/简介/话题自动同步。横版、竖版封面分别用于对应平台，平台专属设置可覆盖标题和简介。</p></div></div>
+          <div class="help-item"><span class="help-no">04</span><div><strong>检查与发布</strong><p>先「填写并暂停」，查看模拟真实页面，再在确认弹窗中勾选账号、选择立即或定时发布。视频只引用源文件，不复制。</p></div></div>
+        </div>
+        <div class="help-note">所有数据均为 Mock：不会打开真实浏览器、不会请求 DeepSeek、不会发布任何内容。示例素材为占位图与占位视频。</div>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary" type="button" data-action="close-modal">开始体验</button></div>
+    </div>
+  </div>`;
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+render();
+const localStatus = $('.local-status span');
+if (localStatus) localStatus.textContent = `CHROME READY · ${nowLabel()}`;
+</script>
+</body>
+</html>
