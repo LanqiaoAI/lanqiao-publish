@@ -14,7 +14,7 @@
     "typecheck:web": "vue-tsc --noEmit -p tsconfig.web.json",
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "build:mac": "npm run build && electron-builder --mac --arm64",
-    "build:win": "npm run build && electron-builder --win --x64",
+    "build:win": "npm run build && electron-builder --win --x64 --publish never",
     "postinstall": "electron-builder install-app-deps"
   },
   "dependencies": {
